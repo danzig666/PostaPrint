@@ -65,12 +65,24 @@ A fájlnév a Beállításokban megadott sablon szerint készül, pl.
 
 | Billentyű | Művelet |
 |---|---|
-| Ctrl+N | Új küldemény |
+| Ctrl+N | Új (küldemény, címzett vagy feladó – az aktuális oldaltól függően) |
 | Ctrl+S | Mentés (az aktuális oldalon) |
 | Ctrl+P | Nyomtatás |
 | Ctrl+Shift+P | PDF-export |
-| Ctrl+F | Keresés (címjegyzék / napló) |
+| Ctrl+F | Keresés (címzett az Új küldeménynél, címjegyzék, napló) |
 | Ctrl+Z / Ctrl+Y | Visszavonás / mégis (sablonszerkesztő) |
+| Ctrl+C / Ctrl+V / Ctrl+D / Del | Elem másolása / beillesztése / kettőzése / törlése (sablonszerkesztő) |
+| Nyilak (Shift+nyilak) | Kijelölt elem mozgatása 0,1 mm-rel (1 mm-rel) (sablonszerkesztő) |
+
+### Borítéknyomtatás
+
+A „Borítéknyomtatás” menüpont az Új küldemény egyszerűsített változata: közönséges levélként indul, és
+csak a borítékot (ablakos borítéknál a címiratot) nyomtatja, feladóvevény nélkül. Gyors címzéshez.
+
+### Üres hivatalos nyomtatvány
+
+A „Postai nyomtatványok” oldalon az „Üres nyomtatvány PDF…” gomb a letöltött hivatalos nyomtatványt
+(elő- és hátoldal) pontos méretben, kitöltés nélkül menti PDF-be.
 
 ## 3. Címjegyzék
 

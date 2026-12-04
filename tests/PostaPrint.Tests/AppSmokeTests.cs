@@ -173,8 +173,9 @@ public class AppSmokeTests
             finally { System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown(); }
         });
         th.SetApartmentState(ApartmentState.STA);
+        th.IsBackground = true;
         th.Start();
-        th.Join(TimeSpan.FromMinutes(3));
+        Assert.True(th.Join(TimeSpan.FromMinutes(3)), "A WPF-füstteszt szála nem fejeződött be: " + string.Join(", ", rendered));
         Assert.Null(failure);
         Assert.Equal(17, rendered.Count(r => !r.StartsWith("print:", StringComparison.Ordinal)));
         Assert.True(rendered.Count(r => r.StartsWith("print:", StringComparison.Ordinal)) >= 3, string.Join(", ", rendered));

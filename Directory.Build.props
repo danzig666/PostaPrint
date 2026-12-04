@@ -6,7 +6,9 @@
     <Version>1.0.0</Version>
     <Company>PostaPrint</Company>
     <Product>PostaPrint</Product>
-    <Copyright>PostaPrint</Copyright>
+    <Copyright>Copyright (c) 2026 danzig666 – MIT licenc</Copyright>
+    <Authors>danzig666</Authors>
+    <RepositoryUrl>https://github.com/danzig666/PostaPrint</RepositoryUrl>
     <NeutralLanguage>hu-HU</NeutralLanguage>
     <SatelliteResourceLanguages>hu;en</SatelliteResourceLanguages>
     <NoWarn>$(NoWarn);CS1591;WPF0001</NoWarn>

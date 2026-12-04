@@ -7,6 +7,7 @@ using PostaPrint.Templates;
 
 namespace PostaPrint.Tests;
 
+[Collection("WPF")]
 public class RenderingTests
 {
     /// <summary>
@@ -285,8 +286,9 @@ public class RenderingTests
             catch (Exception ex) { tcs.SetException(ex); }
         });
         th.SetApartmentState(ApartmentState.STA);
+        th.IsBackground = true;
         th.Start();
-        return tcs.Task;
+        return tcs.Task.WaitAsync(TimeSpan.FromMinutes(2));
     }
 
     internal static T RunStaSync<T>(Func<T> f) => RunSta(() => Task.FromResult(f())).GetAwaiter().GetResult();

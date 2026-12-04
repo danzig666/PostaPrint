@@ -58,7 +58,7 @@ Forrás: https://www.posta.hu/static/internet/download/3000220__Feladoveveny_202
 Forrás: https://www.posta.hu/static/internet/download/3000400.pdf
 
 - PDF MediaBox 173 × 125 mm, **TrimBox 153,0 × 105,8 mm** (origó a MediaBoxban: 10,00; 9,58 mm).
-- A feladatleírás 152 × 107 mm-t ad meg. A program a PDF TrimBox értékét használja, ELLENŐRIZENDŐ
+- Más források 152 × 107 mm-t adnak meg. A program a PDF TrimBox értékét használja, ELLENŐRIZENDŐ
   jelöléssel, szabadon módosíthatóan.
 - Mezők a TrimBoxhoz viszonyítva (a PDF vektoros téglalapjaiból):
   - Küldemény címadatai doboz: 15,0; 21,4; 62,0 × 21,0
@@ -75,7 +75,8 @@ Forrás: https://www.posta.hu/static/internet/download/3000400.pdf
 
 2021. január 1. óta belföldi levélhez nem használható. Nincs megbízható, aktuális forrás a
 geometriájához, ezért **beépített geometria nincs**: csak felhasználói (egyedi) sablonként
-hozható létre, és a munkafolyamatban „történeti” jelöléssel, alapértelmezésben letiltva szerepel.
+hozható létre. A munkafolyamat (új küldemény, tömeges nyomtatás) nem kínálja, és nincs olyan beállítás,
+amely bekapcsolná: belföldön a tértivevény a feladóvevényen és a borítékon jelölt különszolgáltatás.
 
 ## 4. Helyes címzés (HU_Helyes_cimzes_2024_08.pdf)
 
@@ -102,7 +103,8 @@ A fájl neve 2024_08, a borító szerint **4.0 verzió, Budapest, 2026. május**
   „sétány”, „tér”, „tere” nem rövidíthető (2.8 c–d). Házszám vezető nulla nélkül (2.9.3 e).
 - Külföld: név → utcacím → irányítószám és település egy sorban → ország magyarul (angolul is
   ajánlott). A szöveg (1.2.3 d) nagybetűs települést és országot ír elő, a 10. ábra nem – a program
-  a szöveges előírást követi, kikapcsolható beállítással.
+  a szöveges előírást követi (ebben a verzióban mindig nagybetűs; felületi kapcsoló nincs, a sablonban
+  saját mezővel eltérő formátum is kialakítható).
 - Nagy (C5-nél nagyobb, max. 324 × 229 × 24 mm) küldemények: legalább 10 pt, balra zárt,
   5 mm csendes zóna a cím körül, feladó betűmérete kisebb, mint a címzetté (1.2.4).
 - Gépi feldolgozhatóság: hossz 125–324 mm, magasság 85–229 mm (p. 15). A C7 (81 × 114) és a
@@ -182,7 +184,7 @@ Forrás: https://download.support.xerox.com/pub/docs/VLC70XX/userdocs/any-os/en_
 - PDF raszterizálás előnézethez és nyomtatáshoz: a Windows beépített `Windows.Data.Pdf` API-ja
   (nincs külső függőség).
 - XLSX: ClosedXML (MIT). CSV és vCard: saját olvasó.
-- Telepítő: saját, felhasználói szintű telepítő (`PostaPrint-Setup.exe`, nincs rendszergazdai jog,
+- Telepítő: saját, felhasználói szintű telepítő (`PostaPrint-<verzió>-Setup.exe`, nincs rendszergazdai jog,
   nincs harmadik féltől származó licencfeltétel). A WiX v6+ „Open Source Maintenance Fee” EULA-ja
   miatt nem használjuk.
 - A hivatalos postai PDF-eket a program **nem tartalmazza** (a Magyar Posta szellemi tulajdona);

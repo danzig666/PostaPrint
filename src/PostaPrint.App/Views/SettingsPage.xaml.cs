@@ -55,7 +55,10 @@ public partial class SettingsPage : UserControl, IPage
         PostalInfo.Text = info == null ? "Nincs importálva (a címek irányítószám-település ellenőrzése nélkül)." :
             $"{info.Count} sor, forrás: {info.Source}, forrás dátuma: {info.SourceDate:yyyy.MM.dd}, importálva: {info.ImportedAt:yyyy.MM.dd}";
         AboutText.Text = $"PostaPrint {typeof(App).Assembly.GetName().Version?.ToString(3)} – magyar postai nyomtatvány- és borítéknyomtató.\n" +
-                         $".NET {Environment.Version}, {(Environment.Is64BitProcess ? "64" : "32")} bites. Harmadik féltől származó komponensek: PDFsharp (MIT), ClosedXML (MIT), CommunityToolkit.Mvvm (MIT), Microsoft.Data.Sqlite (MIT), Dapper (Apache-2.0).";
+                         $".NET {Environment.Version}, {(Environment.Is64BitProcess ? "64" : "32")} bites. MIT licenc – https://github.com/danzig666/PostaPrint\n" +
+                         "Független, nem hivatalos program: nem áll kapcsolatban a Magyar Posta Zrt.-vel vagy a Xerox Corporationnel, és azok nem támogatják. " +
+                         "A „Magyar Posta”, „ePostakönyv”, „Xerox” és „VersaLink” a tulajdonosaik védjegyei; a program csak a kompatibilitás leírására használja őket. " +
+                         "A harmadik féltől származó komponensek licencei: THIRD-PARTY-NOTICES.txt.";
         ScreenScaleText.Text = $"Jelenlegi szorzó: {_s.ScreenScale:0.0000}";
         UpdateScreenBar();
         LoadBackups();

@@ -22,6 +22,8 @@
     <Resource Include="Assets\postaprint.png" />
     <Content Include="..\..\samples\**\*" LinkBase="Samples" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\docs\*.md" LinkBase="Dokumentacio" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />

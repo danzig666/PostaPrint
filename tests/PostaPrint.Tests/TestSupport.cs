@@ -15,6 +15,10 @@ public sealed class TempDir : IDisposable
     }
 }
 
+/// <summary>A WPF-et (Application, ablakok) használó tesztek nem futnak párhuzamosan.</summary>
+[CollectionDefinition("WPF", DisableParallelization = true)]
+public sealed class WpfCollection { }
+
 /// <summary>Kitalált (fiktív) mintaadatok.</summary>
 public static class Samples
 {

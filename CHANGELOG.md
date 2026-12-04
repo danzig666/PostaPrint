@@ -22,3 +22,5 @@ Első kiadás.
 - Biztonsági mentés (automatikus, kézi, NAS), visszaállítás, adatexport és -törlés, hordozható mód.
 - Kísérleti EFJ XML-export (a Posta 8.16-os XSD-je szerint), alapértelmezésben kikapcsolva.
 - Világos és sötét téma, 4K/többmonitoros DPI-támogatás, magyar felület.
+- Nyílt forráskód MIT licenccel; harmadik fél-közlemények (THIRD-PARTY-NOTICES.txt) a programmal együtt;
+  GitHub Actions: fordítás és tesztek minden változtatásnál, kiadás címkére (telepítő + hordozható ZIP).

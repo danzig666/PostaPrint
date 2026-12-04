@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+
+jobs:
+  build-test:
+    name: Fordítás és tesztek
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore PostaPrint.sln
+
+      - name: Build
+        run: dotnet build PostaPrint.sln -c Release --no-restore
+
+      - name: Test
+        timeout-minutes: 15
+        run: >
+          dotnet test tests/PostaPrint.Tests/PostaPrint.Tests.csproj -c Release --no-build
+          --logger "trx;LogFileName=results.trx" --results-directory TestResults
+          --blame-hang-timeout 10m
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults
+          if-no-files-found: ignore
+
+  release:
+    name: Kiadás (telepítő + hordozható ZIP)
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-test
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Check tag matches Directory.Build.props version
+        shell: pwsh
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          [xml]$p = Get-Content Directory.Build.props
+          $v = ($p.Project.PropertyGroup | Where-Object { $_.Version } | Select-Object -First 1).Version
+          if ("v$v" -ne $env:TAG) { throw "Tag $env:TAG does not match <Version>$v</Version>" }
+
+      - name: Build installer and portable ZIP
+        shell: pwsh
+        run: ./build.ps1 -SkipTests
+
+      - name: Create or update GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $files = @(Get-ChildItem artifacts -File | Where-Object { $_.Name -like '*.zip' -or $_.Name -like '*-Setup.exe' } | ForEach-Object FullName)
+          if ($files.Count -lt 2) { throw "Expected ZIP and Setup.exe in artifacts/, found: $files" }
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) { gh release upload $env:TAG @files --clobber }
+          else { gh release create $env:TAG @files --title "PostaPrint $env:TAG" --generate-notes }

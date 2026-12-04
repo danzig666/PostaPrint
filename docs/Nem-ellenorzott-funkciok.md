@@ -6,8 +6,8 @@ a program az eredeti specifikációhoz képest.
 ## Valós eszközön nem tesztelt
 
 - **Fizikai nyomtatás**: a fejlesztés során egyetlen lap sem lett nyomtatóra küldve. A Windows
-  nyomtatási útvonal a szimulált nyomtatón (XPS/PDF) futott; a valódi Xerox-illesztővel csak a
-  nyomtatási jegy validálása történt meg (méret, tálca, papírtípus – lásd a Xerox-útmutatót).
+  nyomtatási útvonal a szimulált nyomtatón (XPS/PDF) futott; a Xerox nyomtató sorával (Microsoft IPP
+  Class Driver, nem a Xerox saját illesztője) csak a nyomtatási jegy validálása történt meg (méret, tálca, papírtípus – lásd a Xerox-útmutatót).
   A tényleges papírra kerülés és a pontosság ellenőrizetlen. Lásd: Hardverteszt-ellenőrzőlista.
 - **Hátoldal**: teljes nyomtatványnál (üres papírra) a feladóvevény hátoldala is nyomtatódik –
   kétoldalas profilnál a lap másik oldalára, egyébként külön lapként. Kétoldalas nyomtatás egyedi
