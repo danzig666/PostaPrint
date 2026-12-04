@@ -7,9 +7,12 @@ public static class SampleData
 {
     public static Shipment Shipment()
     {
-        var sender = App.Services.Senders.GetAll().FirstOrDefault()?.Clone() ?? new SenderProfile { Name = "Minta Feladó Bt." };
-        if (sender.MailingAddress.IsEmpty)
-            sender.MailingAddress = new PostalAddress { PostalCode = "0000", City = "Feladóváros", StreetName = "Minta", StreetType = "utca", HouseNumber = "1." };
+        // Mindig kitalált feladó: valódi profilhoz nem társítunk kitalált címet.
+        var sender = new SenderProfile
+        {
+            Name = "Minta Feladó Bt.",
+            MailingAddress = new PostalAddress { PostalCode = "0000", City = "Feladóváros", StreetName = "Minta", StreetType = "utca", HouseNumber = "1." },
+        };
         return new Shipment
         {
             InternalId = "PP-MINTA-000001",

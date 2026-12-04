@@ -12,6 +12,12 @@ Magyar postai nyomtatvány- és borítéknyomtató Windows-alkalmazás (.NET 10,
   (Xerox VersaLink C7125 előbeállítással), kalibrációs varázsló, biztonsági mentés.
 - Offline, telemetria nélkül; az adatok helyben (`%APPDATA%\PostaPrint` vagy hordozható mappa).
 
+![Sablonszerkesztő (világos téma)](docs/kepernyokep-sablonszerkeszto.png)
+
+![Küldeménynapló (sötét téma)](docs/kepernyokep-naplo-sotet.png)
+
+A képeken kitalált bemutató-adatok szerepelnek.
+
 Dokumentáció (`docs/`):
 
 - [Felhasználói kézikönyv](docs/Felhasznaloi-kezikonyv.md)

@@ -21,10 +21,14 @@ public static class DemoData
         db.Migrate();
         var senders = new SenderRepository(db);
         senders.SeedDefaults();
-        var first = senders.GetAll()[0];
-        first.MailingAddress = new PostalAddress { PostalCode = "9999", City = "Mintafalu", StreetName = "Bemutató", StreetType = "utca", HouseNumber = "1." };
-        first.ProofEmail = "igazolas@pelda.invalid";
-        senders.Save(first);
+        // Kitalált bemutató-feladó; az előre létrehozott (valódi nevű) profilok üresen maradnak.
+        var first = new SenderProfile
+        {
+            Name = "Minta Feladó Bt.",
+            MailingAddress = new PostalAddress { PostalCode = "9999", City = "Mintafalu", StreetName = "Bemutató", StreetType = "utca", HouseNumber = "1." },
+            ProofEmail = "igazolas@pelda.invalid",
+        };
+        first.Id = senders.Save(first);
 
         var samples = FindSamples();
         var t = CsvReader.Read(samples);
