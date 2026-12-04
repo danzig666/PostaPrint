@@ -11,7 +11,11 @@ Internet- és felhőszolgáltatás nélkül működik; adatot nem küld külső 
    a nyomtatványra. Logót is megadhat (PNG/JPEG/TIFF).
 2. **Postai nyomtatványok** oldal: töltse le a 3000220 (feladóvevény) és 3000400 (CN 07) PDF-et a
    posta.hu-ról (gomb), vagy importálja őket fájlból. A program ellenőrzi az oldalszámot és a méretet.
-   A hivatalos PDF nélkül is dolgozhat: ekkor csak az adatok nyomtathatók előnyomott nyomtatványra.
+   A program első indításkor fel is ajánlja a letöltést. Letöltés után az előnézet mindenhol a valódi
+   nyomtatványt mutatja a kitöltött adatok alatt (a feladóvevénynél az elő- és a hátoldalt is).
+   A hivatalos PDF nélkül is dolgozhat: ekkor az előnézet csak a kitöltött adatokat mutatja (fölötte
+   figyelmeztető sáv „Letöltés most” gombbal), és csak az adatok nyomtathatók előnyomott nyomtatványra.
+   Borítékhoz, címirathoz és etikettekhez nincs hivatalos nyomtatvány: ezeknél üres lap látszik a postai zónákkal.
 3. **Nyomtatók és kalibráció** oldal: hozzon létre nyomtatási profilokat (a Xerox VersaLink C7125-höz
    előbeállítás van), és rendelje őket a dokumentumokhoz. Amíg ezt nem teszi meg, minden nyomtatás a
    **szimulált nyomtatóra** megy (XPS + PDF fájl az adatkönyvtár `SzimulaltNyomtato` mappájába) –

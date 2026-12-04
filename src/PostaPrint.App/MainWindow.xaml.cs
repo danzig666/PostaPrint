@@ -69,6 +69,12 @@ public partial class MainWindow : Window
         if (i >= 0) Nav.SelectedIndex = i;
     }
 
+    /// <summary>Az aktuális küldemény-oldal előnézeti fülének kiválasztása (--tab kapcsoló).</summary>
+    public void SelectPreviewTab(string tab)
+    {
+        if (Current is ShipmentPage sp) sp.SelectTab(tab);
+    }
+
     /// <summary>Navigálás és az oldal elérése (pl. küldemény megnyitása a naplóból).</summary>
     public T? NavigateTo<T>(string key) where T : FrameworkElement
     {

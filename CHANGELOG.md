@@ -1,5 +1,14 @@
 # Változásnapló
 
+## 1.0.1 – 2026-12-04
+
+- Az előnézet mindenhol a valódi postai nyomtatványt mutatja a kitöltött adatok alatt (feladóvevény elő- és
+  hátoldala, CN 07), ha a hivatalos PDF le van töltve.
+- Első indításkor a program felajánlja a hiányzó hivatalos nyomtatványok letöltését a posta.hu-ról.
+- Ha egy nyomtatvány hiányzik, az előnézet fölött figyelmeztető sáv jelenik meg „Letöltés most” gombbal;
+  a sablonszerkesztő is jelzi.
+- Új parancssori kapcsoló: `--tab` (előnézeti fül).
+
 ## 1.0.0 – 2026-12-04
 
 Első kiadás.

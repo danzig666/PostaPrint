@@ -120,6 +120,9 @@ public partial class TemplateEditorPage : UserControl, IPage, IUnsavedChanges
         Relayout();
         ShowProperties();
         StatusText.Text = t.BuiltIn ? "Beépített sablon: a módosítások mentéskor saját másolatba kerülnek." : $"Saját sablon ({App.Services.Templates.DirectoryOf(t)})";
+        var formId = string.IsNullOrEmpty(t.BasedOn) ? t.Id : t.BasedOn;
+        if (OfficialForm.All.FirstOrDefault(f => f.TemplateId == formId) is { } form && !File.Exists(form.LocalPath(OfficialFormsUi.Directory)))
+            StatusText.Text += $"   •   A {form.Number} hivatalos nyomtatvány nincs letöltve, ezért a háttér nem látszik (Postai nyomtatványok → Letöltés).";
     }
 
     private string Dir => _t == null ? App.Services.Templates.Root : _t.BuiltIn ? App.Services.Templates.Root : Path.Combine(App.Services.Templates.Root, _t.Id);

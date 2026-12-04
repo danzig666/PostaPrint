@@ -54,6 +54,8 @@ public sealed class AppSettings
     /// <summary>Teljes nyomtatvány (háttérrel) üres papírra – feladóvevény, CN 07.</summary>
     public bool PrintFormsOnBlankPaper { get; set; }
     public bool ConfirmEachPrintJob { get; set; } = true;
+    /// <summary>Az első indításkori letöltési ajánlat már megjelent (nem kérdezünk újra).</summary>
+    public bool OfficialFormsOffered { get; set; }
 
     public AppSettings Clone() =>
         System.Text.Json.JsonSerializer.Deserialize<AppSettings>(System.Text.Json.JsonSerializer.Serialize(this))!;

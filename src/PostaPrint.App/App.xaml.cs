@@ -72,12 +72,13 @@ public partial class App : Application
             return;
         }
 
-        string? screenshot = null, page = null, theme = null;
+        string? screenshot = null, page = null, theme = null, tab = null;
         for (var i = 0; i < e.Args.Length - 1; i++)
         {
             if (e.Args[i] == "--screenshot") screenshot = e.Args[i + 1];
             if (e.Args[i] == "--page") page = e.Args[i + 1];
             if (e.Args[i] == "--theme") theme = e.Args[i + 1];
+            if (e.Args[i] == "--tab") tab = e.Args[i + 1];
         }
 
         ApplyTheme(theme == "dark" ? AppTheme.Dark : theme == "light" ? AppTheme.Light : Services.Settings.Theme);
@@ -85,7 +86,9 @@ public partial class App : Application
         MainWindow = window;
         window.Show();
         if (page != null) window.Navigate(page);
+        if (tab != null && (window.Content as FrameworkElement) != null) window.SelectPreviewTab(tab);
         if (screenshot != null) SelfCheck.CaptureAndExit(window, screenshot);
+        else window.Dispatcher.BeginInvoke(async () => await OfficialFormsUi.OfferOnStartupAsync(window), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 
         // Automatikus biztonsági mentés a háttérben (nem akadályozza a munkát).
         Task.Run(() => Services.RunAutoBackupIfDue());

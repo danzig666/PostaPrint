@@ -60,7 +60,8 @@ tömeges levelezés · küldeménynapló · sablonszerkesztő · nyomtatókalibr
   „Helyes címzés” (4.0) útmutatója szerinti zónákkal (feladó 40 mm, bérmentesítés 74 mm, kódolósáv és
   oldalsáv 15 mm, címtartomány 5 mm csendes zónával, legalább 10 pt Arial). Ablakos borítékhoz A4 címirat.
 - **Etikettek és etikettív** – sor/oszlop, méretek, közök, margók, kezdőpozíció a részben használt ívhez.
-- **Élő előnézet** – ugyanazt a mm-alapú geometriát rajzolja, mint a PDF-export és a nyomtatás:
+- **Élő előnézet a valódi nyomtatvánnyal** – a kitöltött adatok a letöltött hivatalos nyomtatványon
+  (a program első indításkor felajánlja a letöltést); ugyanazt a mm-alapú geometriát rajzolja, mint a PDF-export és a nyomtatás:
   nagyítás, 1:1 valós méret (képernyő-kalibrációval), vonalzó, rács, postai zónák, háttér, nyomtatható terület.
 - **PDF-export** – teljes nyomtatvány vagy csak adatok; vegyes oldalméretek egy fájlban; testreszabható
   fájlnévsablon (pl. `2026-12-04_KoszeghyArt_Mintavaros_Onkormanyzat_Boritek_C5.pdf`) és almappák.
@@ -167,6 +168,7 @@ A program parancssori kapcsolói:
 |---|---|
 | `--data <mappa>` | külön adatkönyvtár (hordozható módban) |
 | `--page <kulcs>` | induló oldal: `shipment`, `envelope`, `forms`, `bulk`, `addresses`, `senders`, `register`, `templates`, `printers`, `tracking`, `settings` |
+| `--tab <fül>` | előnézeti fül az Új küldemény oldalon: `boritek`, `feladoveveny`, `tertiveveny`, `etikett`, `osszes` |
 | `--theme light\|dark` | téma |
 | `--screenshot <fájl.png>` | önellenőrzés: képernyőkép, majd kilépés |
 

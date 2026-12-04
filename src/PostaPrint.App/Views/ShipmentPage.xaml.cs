@@ -150,7 +150,8 @@ public partial class ShipmentPage : UserControl, IPage, IUnsavedChanges
         {
             try
             {
-                var doc = App.Services.Documents.Prepare(s, kind, AllLayers, backSides: false);
+                // Hivatalos nyomtatványnál a hátoldal is látszik (a valódi nyomtatvány mindkét oldala).
+                var doc = App.Services.Documents.Prepare(s, kind, AllLayers, backSides: kind is DocumentKind.PostingReceipt or DocumentKind.InternationalReturnReceipt);
                 pages.AddRange(doc.Rendered.Pages);
                 foreach (var i in doc.Rendered.Issues) issues.Add(new ValidationIssue(i.Severity, $"{doc.DisplayName} – {i}"));
                 if (kind is DocumentKind.PostingReceipt or DocumentKind.InternationalReturnReceipt) printBackground |= App.Services.Settings.PrintFormsOnBlankPaper;
@@ -160,11 +161,35 @@ public partial class ShipmentPage : UserControl, IPage, IUnsavedChanges
                 issues.Add(new ValidationIssue(Severity.Error, $"{DocumentNames.Display(kind)}: {ex.Message}"));
             }
         }
+        var missing = KindsForTab().Where(OfficialFormsUi.IsMissing).Distinct().ToList();
+        FormsBanner.Visibility = missing.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        FormsBannerText.Text = missing.Count == 0 ? "" :
+            $"A(z) {string.Join(", ", missing.Select(k => $"{DocumentNames.Display(k)} ({OfficialFormsUi.FormFor(k)!.Number})"))} hivatalos nyomtatványa nincs letöltve, " +
+            "ezért az előnézet csak a kitöltött adatokat mutatja. Letöltés után a valódi nyomtatvány látszik alattuk.";
         Preview.PrintBackground = printBackground;
         Preview.Refresh();
         Preview.Extra = issues.Count(i => i.Severity == Severity.Error) is var err and > 0 ? $"   •   {err} hiba" : "";
         Preview.Pages = pages;
         IssuesList.ItemsSource = IssueLine.From(issues.DistinctBy(i => i.Message).OrderByDescending(i => i.Severity)).ToList();
+    }
+
+    /// <summary>Előnézeti fül kiválasztása: boritek, feladoveveny, tertiveveny, etikett, osszes.</summary>
+    public void SelectTab(string tab)
+    {
+        var rb = tab.ToLowerInvariant() switch
+        {
+            "feladoveveny" => TabReceipt, "tertiveveny" => TabReturn, "etikett" => TabLabel, "osszes" => TabAll, _ => TabEnvelope,
+        };
+        rb.IsChecked = true;
+        RefreshPreview();
+    }
+
+    private async void DownloadForms_Click(object sender, RoutedEventArgs e)
+    {
+        FormsDownloadButton.IsEnabled = false;
+        try { await OfficialFormsUi.DownloadMissingAsync(Window.GetWindow(this)); }
+        finally { FormsDownloadButton.IsEnabled = true; }
+        RefreshPreview();
     }
 
     // ------------------------------------------------------------------ címzett keresés
