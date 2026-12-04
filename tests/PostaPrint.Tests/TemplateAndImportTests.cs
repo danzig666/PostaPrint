@@ -274,3 +274,68 @@ public class SampleDataTests
         Assert.Equal("123", rows.Single(r => r.Recipient.Name == "Mintahatóság Hivatala").Recipient.PrimaryAddress.PoBox);
     }
 }
+
+public class PostalCodeTests
+{
+    private static string BuiltIn => Path.Combine(AppContext.BaseDirectory, "BeepitettAdatok", "Iranyitoszamok.xlsx");
+
+    [Fact]
+    public void PostaWorkbookFormatReadsSettlementsAndCityStreetSheets()
+    {
+        using var tmp = new TempDir();
+        var path = tmp.File("irsz.xlsx");
+        using (var wb = new ClosedXML.Excel.XLWorkbook())
+        {
+            var t = wb.Worksheets.Add("Települések");
+            t.Cell(1, 1).Value = "IRSZ"; t.Cell(1, 2).Value = "Település"; t.Cell(1, 3).Value = "Településrész";
+            t.Cell(2, 1).Value = 9700; t.Cell(2, 2).Value = "Szombathely";
+            t.Cell(3, 1).Value = 2000; t.Cell(3, 2).Value = "Szentendre";
+            t.Cell(4, 1).Value = 2000; t.Cell(4, 2).Value = "Szentendre"; t.Cell(4, 3).Value = "Izbég";
+            var bp = wb.Worksheets.Add("Bp.u.");
+            bp.Cell(1, 1).Value = "IRSZ"; bp.Cell(1, 2).Value = "UTCANÉV"; bp.Cell(1, 9).Value = "KER";
+            bp.Cell(2, 1).Value = 1173; bp.Cell(2, 2).Value = "500."; bp.Cell(2, 9).Value = "XVII.";
+            var db = wb.Worksheets.Add("Debrecen u.");
+            db.Cell(1, 1).Value = "IRSZ"; db.Cell(1, 2).Value = "CíMHELY NEVE";
+            db.Cell(2, 1).Value = 4033; db.Cell(2, 2).Value = "Ábel";
+            wb.Worksheets.Add("Jelek").Cell(1, 1).Value = "magyarázat";
+            wb.SaveAs(path);
+        }
+        var rows = PostalCodeImporter.Read(path);
+        Assert.Contains(("9700", "Szombathely", ""), rows);
+        Assert.Contains(("2000", "Szentendre", "Izbég"), rows);
+        Assert.Contains(("1173", "Budapest", "XVII. kerület"), rows);
+        Assert.Contains(("4033", "Debrecen", ""), rows);
+        Assert.DoesNotContain(rows, r => r.City == "magyarázat");
+    }
+
+    [Fact]
+    public void LookupFillsCityAndCodeAccentInsensitive()
+    {
+        using var tmp = new TempDir();
+        var db = new PostaPrint.Data.Database(tmp.File("p.db"));
+        db.Migrate();
+        var repo = new PostaPrint.Data.PostalCodeRepository(db);
+        repo.Replace(new[] { ("9700", "Szombathely", ""), ("1173", "Budapest", "XVII. kerület"), ("1174", "Budapest", "XVII. kerület"), ("2000", "Szentendre", ""), ("2000", "Szentendre", "Izbég") }, "teszt", null);
+        var lookup = new PostaPrint.Data.PostalCodeLookup(repo);
+        lookup.Reload();
+        Assert.Equal(new[] { "Szombathely" }, lookup.CitiesFor("9700"));
+        Assert.Equal(new[] { "Szentendre" }, lookup.CitiesFor("2000"));
+        Assert.Equal(new[] { "9700" }, lookup.CodesFor("szombathely"));
+        Assert.Equal(2, lookup.CodesFor("BUDAPEST").Count);
+        Assert.Empty(lookup.CitiesFor("0000"));
+        Assert.True(lookup.Matches("9700", "Szombathely"));
+        Assert.False(lookup.Matches("9700", "Pécs"));
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+    }
+
+    [Fact]
+    public void BuiltInPostaTableCoversBigCities()
+    {
+        if (!File.Exists(BuiltIn)) return; // internet nélküli build
+        var rows = PostalCodeImporter.Read(BuiltIn);
+        var byCode = rows.GroupBy(r => r.Code).ToDictionary(g => g.Key, g => g.Select(r => r.City).Distinct().ToList());
+        Assert.True(byCode.Count > 3000, $"{byCode.Count} irányítószám");
+        foreach (var (code, city) in new[] { ("9700", "Szombathely"), ("1173", "Budapest"), ("1011", "Budapest"), ("4024", "Debrecen"), ("7621", "Pécs"), ("9021", "Győr"), ("3525", "Miskolc"), ("6720", "Szeged") })
+            Assert.Contains(city, byCode[code]);
+    }
+}

@@ -40,8 +40,9 @@ a program az eredeti specifikációhoz képest.
 - **Sárga tértivevényjelző**: a program csak a helyét jelöli a borítékon (postai jelzések zóna);
   a jelző specifikációja nem ismert, saját nyomtatása nem támogatott.
 - **Régi belföldi tértivevénylap**: nincs beépített sablon (2021 óta nem használható).
-- **Irányítószám-adatbázis**: a program nem tartalmaz ilyet; a Posta által közzétett táblázat
-  importálható (forrás és dátum rögzítésével).
+- **Irányítószám-adatbázis**: a Magyar Posta jegyzéke a build idején érvényes változat; a település
+  kitöltése az irányítószám szintjén történik. Nagyvárosokban az utca alapján járó irányítószám-javaslat
+  (utcajegyzékből) nincs megvalósítva.
 - **Címfelismerés (beillesztés)**: heurisztikus; a javaslatot mindig ellenőrizni kell.
 - **PDF-szövegkinyerés** (azonosítók ePostakönyv-PDF-ből): csak egyszerű kódolású szöveg;
   képként tárolt PDF-ből nem olvas.

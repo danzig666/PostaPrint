@@ -131,6 +131,7 @@
                         <TextBlock Text="Irányítószám-adatbázis" Style="{StaticResource FieldLabel}"/>
                         <TextBlock x:Name="PostalInfo" TextWrapping="Wrap"/>
                         <WrapPanel Margin="0,4,0,0">
+                            <Button Content="Beépített (Magyar Posta) adatok" Click="BuiltInPostal_Click" ToolTip="A programmal szállított, a posta.hu-ról letöltött irányítószám-jegyzék betöltése"/>
                             <Button Content="Importálás (XLSX/CSV)…" Click="ImportPostal_Click"/>
                             <Button Content="Irányítószám-kereső (posta.hu)" Click="PostalWeb_Click"/>
                         </WrapPanel>

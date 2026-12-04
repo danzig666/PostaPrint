@@ -7,10 +7,11 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="90"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <StackPanel><TextBlock Text="Irányítószám" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding PostalCode}"/></StackPanel>
-            <StackPanel Grid.Column="2"><TextBlock Text="Település" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding City}"/></StackPanel>
+            <StackPanel><TextBlock Text="Irányítószám" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ZipBox" Text="{Binding PostalCode, UpdateSourceTrigger=PropertyChanged}" TextChanged="ZipBox_TextChanged"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="Település" Style="{StaticResource FieldLabel}"/><ComboBox x:Name="CityBox" IsEditable="True" Text="{Binding City, UpdateSourceTrigger=PropertyChanged}" ToolTip="Az irányítószám alapján automatikusan kitöltődik"/></StackPanel>
             <StackPanel Grid.Column="4"><TextBlock Text="Kerület / településrész" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding District}"/></StackPanel>
         </Grid>
+        <TextBlock x:Name="HintText" Style="{StaticResource Hint}" Margin="0,2,0,0" Visibility="Collapsed"/>
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="110"/><ColumnDefinition Width="8"/><ColumnDefinition Width="80"/>

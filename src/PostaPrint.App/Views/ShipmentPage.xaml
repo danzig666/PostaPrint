@@ -82,9 +82,11 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Település" Style="{StaticResource FieldLabel}"/>
-                                    <TextBox Text="{Binding City, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <ComboBox IsEditable="True" ItemsSource="{Binding CitySuggestions}" Text="{Binding City, UpdateSourceTrigger=PropertyChanged}"
+                                              ToolTip="Az irányítószám alapján automatikusan kitöltődik; több település esetén válasszon a listából"/>
                                 </StackPanel>
                             </Grid>
+                            <TextBlock Text="{Binding PostalHint}" Style="{StaticResource Hint}" Margin="0,2,0,0"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>

@@ -266,3 +266,73 @@ public class PdfDirectoryTests
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
     }
 }
+
+[Collection("WPF")]
+public class PostalAutoFillTests
+{
+    private static PostalCodeLookup MakeLookup(TempDir tmp)
+    {
+        var db = new Database(tmp.File("p.db"));
+        db.Migrate();
+        var repo = new PostalCodeRepository(db);
+        repo.Replace(new[] { ("9700", "Szombathely", ""), ("1173", "Budapest", "XVII. kerület"), ("1174", "Budapest", "XVII. kerület"),
+            ("2000", "Szentendre", ""), ("8999", "Csesztreg", ""), ("8999", "Kerkafalva", "") }, "teszt", null);
+        var l = new PostalCodeLookup(repo);
+        l.Reload();
+        return l;
+    }
+
+    [Fact]
+    public void ShipmentFormFillsCityFromCodeAndCodeFromCity()
+    {
+        using var tmp = new TempDir();
+        var lookup = MakeLookup(tmp);
+        var old = PostaPrint.App.ViewModels.ShipmentViewModel.Lookup;
+        PostaPrint.App.ViewModels.ShipmentViewModel.Lookup = () => lookup;
+        try
+        {
+            var vm = new PostaPrint.App.ViewModels.ShipmentViewModel();
+            vm.Load(new Shipment());
+            vm.PostalCode = "9700";
+            Assert.Equal("Szombathely", vm.City);
+            vm.PostalCode = "1173";                 // általunk kitöltött település frissül
+            Assert.Equal("Budapest", vm.City);
+            Assert.Contains("XVII. kerület", vm.PostalHint);
+
+            vm.City = "Saját Város";                 // a felhasználó által beírtat nem írjuk felül
+            vm.PostalCode = "9700";
+            Assert.Equal("Saját Város", vm.City);
+
+            var vm2 = new PostaPrint.App.ViewModels.ShipmentViewModel();
+            vm2.Load(new Shipment());
+            vm2.PostalCode = "8999";                 // több település: nincs találgatás, csak lista
+            Assert.Equal("", vm2.City);
+            Assert.Equal(new[] { "Csesztreg", "Kerkafalva" }, vm2.CitySuggestions);
+
+            var vm3 = new PostaPrint.App.ViewModels.ShipmentViewModel();
+            vm3.Load(new Shipment());
+            vm3.City = "szombathely";                // egyetlen irányítószám → kitöltés
+            Assert.Equal("9700", vm3.PostalCode);
+            vm3.City = "Budapest";                   // több irányítószám → a korábbi automatikus kitöltés törlődik
+            Assert.Equal("", vm3.PostalCode);
+        }
+        finally
+        {
+            PostaPrint.App.ViewModels.ShipmentViewModel.Lookup = old;
+            Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        }
+    }
+
+    [Fact]
+    public void BuiltInPostalCodesLoadOnceOnFirstStart()
+    {
+        if (!File.Exists(PostaPrint.App.Services.AppServices.BuiltInPostalCodesFile)) return; // internet nélküli build
+        using var tmp = new TempDir();
+        var services = new PostaPrint.App.Services.AppServices(new AppPaths(Path.Combine(tmp.Path, "Adatok"), portable: true));
+        Assert.True(services.EnsureBuiltInPostalCodes());
+        Assert.False(services.EnsureBuiltInPostalCodes());
+        Assert.Equal(new[] { "Szombathely" }, services.PostalLookup.CitiesFor("9700"));
+        Assert.Contains("Budapest", services.PostalLookup.CitiesFor("1011"));
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+    }
+}

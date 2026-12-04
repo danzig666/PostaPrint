@@ -52,7 +52,7 @@ public partial class SettingsPage : UserControl, IPage
         var p = App.Services.Paths;
         DataDirText.Text = $"{(p.IsPortable ? "Hordozható mód" : "Telepített mód")}: {p.DataDirectory}\nAdatbázis-séma: {App.Services.Db.GetSchemaVersion()}. Címzettek: {App.Services.Recipients.Count()}.";
         var info = App.Services.PostalCodes.Info();
-        PostalInfo.Text = info == null ? "Nincs importálva (a címek irányítószám-település ellenőrzése nélkül)." :
+        PostalInfo.Text = info == null ? "Nincs betöltve – az első indításkor a program a beépített Magyar Posta-jegyzéket tölti be." :
             $"{info.Count} sor, forrás: {info.Source}, forrás dátuma: {info.SourceDate:yyyy.MM.dd}, importálva: {info.ImportedAt:yyyy.MM.dd}";
         AboutText.Text = $"PostaPrint {typeof(App).Assembly.GetName().Version?.ToString(3)} – magyar postai nyomtatvány- és borítéknyomtató.\n" +
                          $".NET {Environment.Version}, {(Environment.Is64BitProcess ? "64" : "32")} bites. MIT licenc – https://github.com/danzig666/PostaPrint\n" +
@@ -239,12 +239,32 @@ public partial class SettingsPage : UserControl, IPage
             var dateText = InputBox.Ask(Window.GetWindow(this)!, "A forrás (a táblázat) dátuma (éééé.hh.nn), ha ismert:", "Irányítószám-adatbázis", File.GetLastWriteTime(dlg.FileName).ToString("yyyy.MM.dd"));
             DateTime? date = DateTime.TryParseExact(dateText?.Trim().TrimEnd('.'), "yyyy.MM.dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
             App.Services.PostalCodes.Replace(rows, Path.GetFileName(dlg.FileName), date);
+            App.Services.PostalLookup.Reload();
             Load();
             StatusText.Text = $"{rows.Count} irányítószám-sor importálva.";
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or NotSupportedException)
         {
             MessageBox.Show(Window.GetWindow(this), ex.Message);
+        }
+    }
+
+    private async void BuiltInPostal_Click(object sender, RoutedEventArgs e)
+    {
+        var file = AppServices.BuiltInPostalCodesFile;
+        if (!File.Exists(file)) { MessageBox.Show(Window.GetWindow(this), "A programmal szállított irányítószám-táblázat nem található (internet nélkül fordított program)."); return; }
+        StatusText.Text = "Irányítószámok betöltése…";
+        try
+        {
+            var rows = await Task.Run(() => PostalCodeImporter.Read(file));
+            App.Services.PostalCodes.Replace(rows, AppServices.BuiltInPostalSource, File.GetLastWriteTime(file));
+            App.Services.PostalLookup.Reload();
+            Load();
+            StatusText.Text = $"{rows.Count} irányítószám-sor betöltve (Magyar Posta, beépített).";
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or NotSupportedException)
+        {
+            StatusText.Text = "Hiba: " + ex.Message;
         }
     }
 

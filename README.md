@@ -25,8 +25,9 @@ tömeges levelezés · küldeménynapló · sablonszerkesztő · nyomtatókalibr
 
 > [!IMPORTANT]
 > **Független, nem hivatalos program.** Nem áll kapcsolatban a Magyar Posta Zrt.-vel vagy a Xerox
-> Corporationnel, és azok nem támogatják. A hivatalos nyomtatványok (3000220, 3000400) a Magyar Posta
-> tulajdonai: a build a posta.hu-ról tölti le és a programba építi őket, a forrástároló nem tartalmazza őket.
+> Corporationnel, és azok nem támogatják. A hivatalos nyomtatványok (3000220, 3000400) és az
+> irányítószám-jegyzék a Magyar Posta tulajdonai: a build a posta.hu-ról tölti le és a programba építi őket,
+> a forrástároló nem tartalmazza őket.
 > A program valódi nyomtatón még nem lett kipróbálva:
 > éles használat előtt végezze el a [hardvertesztet](docs/Hardverteszt-ellenorzolista.md) és a kalibrációt.
 
@@ -73,6 +74,8 @@ tömeges levelezés · küldeménynapló · sablonszerkesztő · nyomtatókalibr
   boríték → előnézet → nyomtatás → mentés. A tértivevény automatikusan ajánlott.
 - **Lépésenkénti nyomtatás papírcsere-szünetekkel**, grafikus adagolási útmutatóval; külön állapot a
   „sorba küldve”, a „kinyomtatva (megerősítve)” és a „feladva”.
+- **Irányítószám → település** – a Magyar Posta beépített irányítószám-jegyzéke alapján a település
+  magától kitöltődik (több település esetén listából választható), és fordítva; minden címmezőnél.
 - **Címjegyzék** – ékezetfüggetlen keresés, kategóriák, kedvencek, több cím szervezetenként,
   CSV/XLSX/vCard import oszlop-hozzárendeléssel és importprofilokkal, ismétlődésvizsgálat, beillesztett cím felismerése.
 - **Feladói profilok** – korlátlan számú, logóval, eltérő visszaküldési címmel, feladónkénti sablonokkal.

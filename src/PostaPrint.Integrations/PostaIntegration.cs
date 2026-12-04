@@ -101,35 +101,91 @@ public static class ProofOfDeliveryMatcher
     }
 }
 
-/// <summary>Magyar irányítószám-adatbázis importja (pl. a Posta által közzétett XLSX/CSV táblázat).</summary>
+/// <summary>
+/// Magyar irányítószám-adatbázis importja. A Magyar Posta „Iranyitoszam-Internet” munkafüzetét teljes
+/// egészében feldolgozza: a „Települések” lap mellett a nagyvárosok (Budapest, Miskolc, Debrecen, Szeged,
+/// Pécs, Győr) utcajegyzék-lapjait is, mert ezek irányítószámai csak ott szerepelnek. Más, egyszerű
+/// táblázat (irányítószám + település [+ településrész]) is importálható.
+/// </summary>
 public static class PostalCodeImporter
 {
+    /// <summary>Utcajegyzék-lap neve → település (a Posta munkafüzetének elnevezése szerint).</summary>
+    public static string? CityOfStreetSheet(string sheetName)
+    {
+        var n = sheetName.Trim();
+        if (n.Equals("Bp.u.", StringComparison.OrdinalIgnoreCase) || n.StartsWith("Bp.", StringComparison.OrdinalIgnoreCase)) return "Budapest";
+        return n.EndsWith(" u.", StringComparison.Ordinal) ? n[..^3].Trim() : null;
+    }
+
     public static List<(string Code, string City, string Part)> Read(string path)
     {
-        var t = XlsxIo.ReadAny(path);
-        int Find(params string[] keys)
+        var ext = Path.GetExtension(path).ToLowerInvariant();
+        if (ext is ".xlsx" or ".xlsm")
         {
-            for (var i = 0; i < t.Headers.Count; i++)
+            var sheets = XlsxIo.SheetNames(path);
+            if (sheets.Count > 1 && sheets.Any(s => CityOfStreetSheet(s) != null))
             {
-                var h = TextNormalizer.SearchKey(t.Headers[i]);
-                if (keys.Any(k => h == k || h.StartsWith(k, StringComparison.Ordinal))) return i;
+                var all = new List<(string, string, string)>();
+                foreach (var sheet in sheets)
+                {
+                    var city = CityOfStreetSheet(sheet);
+                    if (city != null) all.AddRange(ReadStreetSheet(XlsxIo.Read(path, sheet), city));
+                    else if (TextNormalizer.SearchKey(sheet).StartsWith("telepules", StringComparison.Ordinal)) all.AddRange(ReadTable(XlsxIo.Read(path, sheet)));
+                }
+                return all.Distinct().ToList();
             }
-            return -1;
         }
-        var codeCol = Find("iranyitoszam", "irsz", "irszam", "zip");
-        var cityCol = Find("telepules", "helyseg", "varos", "city");
-        var partCol = Find("telepulesresz", "kerulet", "resz");
-        if (codeCol < 0 || cityCol < 0)
+        return ReadTable(XlsxIo.ReadAny(path)).Distinct().ToList();
+    }
+
+    private static int Find(TabularData t, params string[] keys)
+    {
+        for (var i = 0; i < t.Headers.Count; i++)
         {
-            // Fejléc nélküli tábla: első két oszlop.
-            codeCol = 0; cityCol = 1;
+            var h = TextNormalizer.SearchKey(t.Headers[i]);
+            if (keys.Any(k => h == k || h.StartsWith(k, StringComparison.Ordinal))) return i;
         }
+        return -1;
+    }
+
+    private static string Code(string s) => new(s.Where(char.IsDigit).ToArray());
+
+    /// <summary>Egyszerű tábla: irányítószám, település, (településrész).</summary>
+    public static List<(string Code, string City, string Part)> ReadTable(TabularData t)
+    {
+        var codeCol = Find(t, "iranyitoszam", "irsz", "irszam", "zip");
+        var partCol = Find(t, "telepulesresz", "kerulet", "resz");
+        var cityCol = -1;
+        for (var i = 0; i < t.Headers.Count && cityCol < 0; i++)
+        {
+            var h = TextNormalizer.SearchKey(t.Headers[i]);
+            if (i != partCol && (h.StartsWith("telepules", StringComparison.Ordinal) || h.StartsWith("helyseg", StringComparison.Ordinal) || h.StartsWith("varos", StringComparison.Ordinal) || h == "city")) cityCol = i;
+        }
+        if (codeCol < 0 || cityCol < 0) { codeCol = 0; cityCol = 1; } // fejléc nélküli tábla: első két oszlop
         var list = new List<(string, string, string)>();
         for (var r = 0; r < t.Rows.Count; r++)
         {
-            var code = new string(t.Cell(r, codeCol).Where(char.IsDigit).ToArray());
+            var code = Code(t.Cell(r, codeCol));
+            var city = t.Cell(r, cityCol).Trim();
+            if (code.Length != 4 || city.Length == 0) continue;
+            list.Add((code, city, partCol >= 0 ? t.Cell(r, partCol).Trim() : ""));
+        }
+        return list;
+    }
+
+    /// <summary>Nagyvárosi utcajegyzék: minden irányítószám a városhoz tartozik; Budapestnél a kerület a településrész.</summary>
+    public static List<(string Code, string City, string Part)> ReadStreetSheet(TabularData t, string city)
+    {
+        var codeCol = Find(t, "irsz", "iranyitoszam");
+        if (codeCol < 0) codeCol = 0;
+        var districtCol = Find(t, "ker");
+        var list = new List<(string, string, string)>();
+        for (var r = 0; r < t.Rows.Count; r++)
+        {
+            var code = Code(t.Cell(r, codeCol));
             if (code.Length != 4) continue;
-            list.Add((code, t.Cell(r, cityCol).Trim(), partCol >= 0 ? t.Cell(r, partCol).Trim() : ""));
+            var district = districtCol >= 0 ? t.Cell(r, districtCol).Trim() : "";
+            list.Add((code, city, district.Length > 0 ? $"{district} kerület" : ""));
         }
         return list;
     }

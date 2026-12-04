@@ -29,7 +29,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
   <!--
-    A Magyar Posta hivatalos nyomtatványai (3000220, 3000400) a build során a posta.hu dokumentált URL-jeiről
+    A Magyar Posta hivatalos nyomtatványai (3000220, 3000400) és irányítószám-táblázata a build során a posta.hu dokumentált URL-jeiről
     töltődnek le a tároló gyökerében lévő forms-cache mappába (git-ignorált; a tároló nem tartalmazza őket),
     és a program mellé kerülnek (BeepitettNyomtatvanyok). Internet nélkül a build figyelmeztetéssel folytatódik;
     ilyenkor a program a nyomtatványokat futás közben tölti le.
@@ -40,6 +40,7 @@
   <ItemGroup>
     <OfficialFormDownload Include="3000220.pdf" Url="https://www.posta.hu/static/internet/download/3000220__Feladoveveny_2023-v24_kitoltheto.pdf" />
     <OfficialFormDownload Include="3000400.pdf" Url="https://www.posta.hu/static/internet/download/3000400.pdf" />
+    <OfficialFormDownload Include="Iranyitoszamok.xlsx" Url="https://www.posta.hu/static/internet/download/Iranyitoszam-Internet_uj.xlsx" />
   </ItemGroup>
   <Target Name="DownloadOfficialForms" BeforeTargets="AssignTargetPaths" Condition="'$(SkipOfficialForms)' != 'true'">
     <MakeDir Directories="$(OfficialFormsCache)" />
@@ -48,6 +49,9 @@
     <ItemGroup>
       <_OfficialFormFile Include="$(OfficialFormsCache)*.pdf" />
       <Content Include="@(_OfficialFormFile)" Link="BeepitettNyomtatvanyok\%(_OfficialFormFile.Filename)%(_OfficialFormFile.Extension)"
+               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+      <_BuiltInDataFile Include="$(OfficialFormsCache)*.xlsx" />
+      <Content Include="@(_BuiltInDataFile)" Link="BeepitettAdatok\%(_BuiltInDataFile.Filename)%(_BuiltInDataFile.Extension)"
                CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>

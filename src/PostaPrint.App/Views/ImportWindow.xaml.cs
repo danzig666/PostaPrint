@@ -124,6 +124,20 @@ public partial class ImportWindow : Window
 
     private void SetRows(List<ImportRow> rows)
     {
+        // Hiányzó település pótlása az irányítószámból (belföldi címeknél, ha egyértelmű).
+        if (PostaPrint.App.ViewModels.ShipmentViewModel.Lookup() is { IsLoaded: true } lookup)
+        {
+            foreach (var r in rows)
+            {
+                var a = r.Recipient.PrimaryAddress;
+                if (!a.IsDomestic || a.City.Trim().Length > 0 || a.PostalCode.Length != 4) continue;
+                var cities = lookup.CitiesFor(a.PostalCode);
+                if (cities.Count != 1) continue;
+                a.City = cities[0];
+                r.Issues.RemoveAll(i => i.Message.Contains("település", StringComparison.OrdinalIgnoreCase));
+                r.Issues.Add(new ValidationIssue(Severity.Info, $"Település az irányítószámból kitöltve: {cities[0]}"));
+            }
+        }
         RecipientImporter.MarkDuplicates(rows);
         // Összevetés a címjegyzékkel (név + cím alapján).
         var book = App.Services.Recipients.GetAll();

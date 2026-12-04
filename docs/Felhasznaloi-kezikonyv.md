@@ -30,6 +30,12 @@ A munkafolyamat: **feladó → címzett → küldeménytípus → boríték → 
   legutóbb használt címzettek jelennek meg. „Beillesztés…”: vágólapról bemásolt cím felismerése – a
   javasolt mezőket mentés előtt ellenőrizni kell. „Címjegyzékbe”: a címzett mentése/frissítése
   (ismétlődésvizsgálattal).
+- **Irányítószám és település**: irányítószám beírásakor a település magától kitöltődik a Magyar Posta
+  beépített irányítószám-jegyzéke alapján; ha több település tartozik hozzá, a település mező listájából
+  választhat. Egyetlen irányítószámú település beírásakor az irányítószám töltődik ki. A kézzel beírt
+  települést a program nem írja felül, de jelzi, ha nem illik az irányítószámhoz. Ugyanígy működik a
+  Címjegyzékben, a Feladóknál, cím beillesztésekor és tömeges importnál. A jegyzék a Beállításokban
+  frissíthető (saját XLSX/CSV vagy a beépített változat).
 - **Küldeménytípus**: közönséges, ajánlott, ajánlott tértivevényes, hivatalos irat, nemzetközi
   ajánlott, nemzetközi tértivevényes (CN 07). A Tértivevény mindig Ajánlottal együtt jár.
   Kiegészítők: elsőbbségi, saját kézbe, értéknyilvánítás, elektronikus kézbesítési igazolás.

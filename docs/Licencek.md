@@ -44,7 +44,8 @@ A program ezért a 6.2.4-es (MIT) verzióra van rögzítve; frissítés előtt a
 
 ## A Magyar Posta anyagai
 
-A Magyar Posta nyomtatványai (3000220, 3000400), a „Helyes címzés” útmutató és az EFJ-specifikáció a
+A Magyar Posta nyomtatványai (3000220, 3000400), irányítószám-jegyzéke (Iranyitoszam-Internet_uj.xlsx,
+a programmal szállítva a `BeepitettAdatok` mappában), a „Helyes címzés” útmutató és az EFJ-specifikáció a
 Magyar Posta Zrt. szellemi tulajdona, és **nem** tartoznak az MIT licenc alá. A forrástároló nem
 tartalmazza őket; a két nyomtatványt (3000220, 3000400) a build a Posta nyilvános oldaláról tölti le, és
 változatlanul, a kitöltés hátteréül szállítja a programmal (`BeepitettNyomtatvanyok` mappa). A felhasználó

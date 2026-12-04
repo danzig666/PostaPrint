@@ -1,5 +1,15 @@
 # Változásnapló
 
+## 1.0.2 – 2026-12-04
+
+- Irányítószám beírásakor a település automatikusan kitöltődik (több település esetén legördülő listából
+  választható); egyetlen irányítószámú település beírásakor az irányítószám töltődik ki. Működik az Új
+  küldemény, a Címjegyzék, a Feladók, a cím-beillesztés és a tömeges import során is; a felhasználó által
+  beírt települést a program nem írja felül.
+- A Magyar Posta irányítószám-jegyzéke (Iranyitoszam-Internet_uj.xlsx) a programba épül; első indításkor a
+  háttérben betöltődik. Az import a nagyvárosok (Budapest, Miskolc, Debrecen, Szeged, Pécs, Győr)
+  utcajegyzék-lapjait is feldolgozza, így ezek irányítószámai is ismertek.
+
 ## 1.0.1 – 2026-12-04
 
 - A hivatalos nyomtatványok (3000220, 3000400) a programba épülnek: a build a posta.hu-ról tölti le őket

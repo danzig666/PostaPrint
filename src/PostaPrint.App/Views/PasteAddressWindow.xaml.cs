@@ -25,6 +25,12 @@ public partial class PasteAddressWindow : Window
         StreetBox.Text = p.Address.StreetName; TypeBox.Text = p.Address.StreetType; HouseBox.Text = p.Address.HouseNumber;
         BuildingBox.Text = p.Address.BuildingDetail; PoBoxBox.Text = p.Address.PoBox; CountryBox.Text = p.Address.Country;
         var notes = p.Notes.ToList();
+        // Hiányzó település pótlása az irányítószámból (a Posta jegyzéke alapján).
+        if (CityBox.Text.Trim().Length == 0 && ZipBox.Text.Trim().Length == 4 && PostaPrint.App.ViewModels.ShipmentViewModel.Lookup() is { IsLoaded: true } lk)
+        {
+            var cities = lk.CitiesFor(ZipBox.Text.Trim());
+            if (cities.Count == 1) { CityBox.Text = cities[0]; notes.Add($"Település az irányítószámból: {cities[0]}"); }
+        }
         if (p.Unassigned.Count > 0) notes.Add("Fel nem dolgozott sorok: " + string.Join(" | ", p.Unassigned));
         notes.Insert(0, $"Felismerés biztonsága: {p.Confidence:P0}");
         NotesText.Text = string.Join("\n", notes);

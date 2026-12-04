@@ -643,14 +643,10 @@ public sealed class PostalCodeRepository(Database db)
         using var c = db.Open();
         using var tx = c.BeginTransaction();
         c.Execute("DELETE FROM postal_codes", transaction: tx);
-        var n = 0;
-        foreach (var r in rows)
-        {
-            if (r.Code.Length != 4 || string.IsNullOrWhiteSpace(r.City)) continue;
-            c.Execute("INSERT INTO postal_codes(code, city, city_key, part) VALUES(@c, @city, @k, @p)",
-                new { c = r.Code, city = r.City.Trim(), k = TextNormalizer.SearchKey(r.City), p = r.Part ?? "" }, tx);
-            n++;
-        }
+        var items = rows.Where(r => r.Code.Length == 4 && !string.IsNullOrWhiteSpace(r.City))
+            .Select(r => new { c = r.Code, city = r.City.Trim(), k = TextNormalizer.SearchKey(r.City), p = r.Part ?? "" }).ToList();
+        c.Execute("INSERT INTO postal_codes(code, city, city_key, part) VALUES(@c, @city, @k, @p)", items, tx);
+        var n = items.Count;
         var info = new PostalCodeInfo(source, DateTime.Now, sourceDate, n);
         c.Execute("INSERT INTO meta(key, value) VALUES('postal_codes_info', @v) ON CONFLICT(key) DO UPDATE SET value=@v", new { v = Json.Serialize(info) }, tx);
         tx.Commit();
@@ -660,6 +656,12 @@ public sealed class PostalCodeRepository(Database db)
     {
         using var c = db.Open();
         return Json.Deserialize<PostalCodeInfo>(c.ExecuteScalar<string?>("SELECT value FROM meta WHERE key='postal_codes_info'"));
+    }
+
+    public List<(string Code, string City, string Part)> All()
+    {
+        using var c = db.Open();
+        return c.Query<(string, string, string)>("SELECT code, city, part FROM postal_codes ORDER BY code, city").ToList();
     }
 
     public List<string> CitiesFor(string code)

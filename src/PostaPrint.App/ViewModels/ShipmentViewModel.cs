@@ -50,6 +50,7 @@ public sealed class ShipmentViewModel : ObservableObject
             _customH = c.ShortSideMm.ToString("0.#");
         }
         _selectedSender = Senders.FirstOrDefault(x => x.Id == s.SenderId);
+        RefreshPostal();
         OnPropertyChanged(string.Empty);
         _loading = false;
         IsDirty = false;
@@ -105,8 +106,122 @@ public sealed class ShipmentViewModel : ObservableObject
     public string RecipientName { get => _s.Recipient.Name; set { _s.Recipient.Name = value; Touch(); } }
     public string RecipientDepartment { get => _s.Recipient.Department; set { _s.Recipient.Department = value; Touch(); } }
     public string RecipientContact { get => _s.Recipient.ContactName; set { _s.Recipient.ContactName = value; Touch(); } }
-    public string PostalCode { get => A.PostalCode; set { A.PostalCode = value.Trim(); Touch(); } }
-    public string City { get => A.City; set { A.City = value; Touch(); } }
+    public string PostalCode
+    {
+        get => A.PostalCode;
+        set
+        {
+            if (A.PostalCode == value.Trim()) return;
+            A.PostalCode = value.Trim();
+            _codeAuto = false;
+            Touch();
+            FillFromPostalCode();
+        }
+    }
+
+    public string City
+    {
+        get => A.City;
+        set
+        {
+            if (A.City == value) return;
+            A.City = value;
+            _cityAuto = false;
+            Touch();
+            FillFromCity();
+        }
+    }
+
+    // ---------------------------------------------------------------- irányítószám ↔ település
+
+    /// <summary>Az irányítószám-tár (az alkalmazás adja; tesztben cserélhető).</summary>
+    public static Func<PostaPrint.Data.PostalCodeLookup?> Lookup { get; set; } =
+        () => App.IsInitialized ? App.Services.PostalLookup : null;
+
+    private bool _cityAuto, _codeAuto;
+    private IReadOnlyList<string> _citySuggestions = Array.Empty<string>();
+    private string _postalHint = "";
+
+    /// <summary>Az irányítószámhoz tartozó települések (több is lehet) – a település mező legördülő listája.</summary>
+    public IReadOnlyList<string> CitySuggestions { get => _citySuggestions; private set => SetProperty(ref _citySuggestions, value); }
+
+    /// <summary>Rövid tájékoztatás az irányítószámról (pl. „Budapest, XVII. kerület”, „ismeretlen irányítószám”).</summary>
+    public string PostalHint { get => _postalHint; private set => SetProperty(ref _postalHint, value); }
+
+    /// <summary>Irányítószám beírásakor a település kitöltése, ha egyértelmű, és a felhasználó nem írt mást.</summary>
+    private void FillFromPostalCode()
+    {
+        var lookup = Lookup();
+        var code = A.PostalCode;
+        if (lookup is not { IsLoaded: true } || !A.IsDomestic || code.Length != 4 || !code.All(char.IsAsciiDigit))
+        {
+            CitySuggestions = Array.Empty<string>();
+            PostalHint = "";
+            return;
+        }
+        var cities = lookup.CitiesFor(code);
+        CitySuggestions = cities;
+        var parts = lookup.PlacesFor(code).Where(p => p.Part.Length > 0).Select(p => p.Part).Distinct().Take(4).ToList();
+        PostalHint = cities.Count == 0 ? "Ismeretlen irányítószám (a Posta jegyzéke szerint)."
+            : cities.Count > 1 ? $"Több település tartozik hozzá: {string.Join(", ", cities.Take(6))}{(cities.Count > 6 ? " …" : "")} – válasszon a listából."
+            : $"{cities[0]}{(parts.Count > 0 ? " – " + string.Join(", ", parts) : "")}";
+        if (cities.Count == 1 && (A.City.Trim().Length == 0 || _cityAuto) && A.City != cities[0])
+        {
+            A.City = cities[0];
+            _cityAuto = true;
+            OnPropertyChanged(nameof(City));
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Település beírásakor az irányítószám kitöltése, ha a településnek egyetlen irányítószáma van.</summary>
+    private void FillFromCity()
+    {
+        var lookup = Lookup();
+        if (lookup is not { IsLoaded: true } || !A.IsDomestic) return;
+        if (A.PostalCode.Length > 0 && !_codeAuto) { FillHintOnly(lookup); return; }
+        var codes = lookup.CodesFor(A.City);
+        if (codes.Count == 1)
+        {
+            if (A.PostalCode != codes[0])
+            {
+                A.PostalCode = codes[0];
+                _codeAuto = true;
+                OnPropertyChanged(nameof(PostalCode));
+                Changed?.Invoke(this, EventArgs.Empty);
+            }
+            PostalHint = $"{A.City}: egyetlen irányítószám ({codes[0]}).";
+        }
+        else if (codes.Count > 1)
+        {
+            if (_codeAuto) { A.PostalCode = ""; _codeAuto = false; OnPropertyChanged(nameof(PostalCode)); }
+            PostalHint = $"{A.City}: {codes.Count} irányítószám tartozik hozzá (utcától függ) – adja meg az irányítószámot.";
+        }
+    }
+
+    private void FillHintOnly(PostaPrint.Data.PostalCodeLookup lookup)
+    {
+        if (A.PostalCode.Length == 4 && lookup.Matches(A.PostalCode, A.City) == false && A.City.Trim().Length > 0)
+            PostalHint = $"A(z) {A.PostalCode} irányítószám nem {A.City} településhez tartozik ({string.Join(", ", lookup.CitiesFor(A.PostalCode).DefaultIfEmpty("ismeretlen"))}).";
+        else if (A.PostalCode.Length == 4) FillFromPostalCodeHint(lookup);
+    }
+
+    private void FillFromPostalCodeHint(PostaPrint.Data.PostalCodeLookup lookup)
+    {
+        var cities = lookup.CitiesFor(A.PostalCode);
+        CitySuggestions = cities;
+        PostalHint = cities.Count == 0 ? "Ismeretlen irányítószám (a Posta jegyzéke szerint)." : "";
+    }
+
+    /// <summary>Betöltés / címjegyzékből választás után: hiányzó település pótlása, tájékoztatás frissítése.</summary>
+    private void RefreshPostal()
+    {
+        _cityAuto = false;
+        _codeAuto = false;
+        if (A.City.Trim().Length == 0) FillFromPostalCode();
+        else if (Lookup() is { IsLoaded: true } l && A.IsDomestic) FillHintOnly(l);
+        else { CitySuggestions = Array.Empty<string>(); PostalHint = ""; }
+    }
     public string District { get => A.District; set { A.District = value; Touch(); } }
     public string StreetName { get => A.StreetName; set { A.StreetName = value; Touch(); } }
     public string StreetType { get => A.StreetType; set { A.StreetType = value; Touch(); } }
@@ -133,6 +248,7 @@ public sealed class ShipmentViewModel : ObservableObject
             ContactName = r.ContactName,
             Address = (address ?? r.PrimaryAddress).Clone(),
         };
+        RefreshPostal();
         OnPropertyChanged(string.Empty);
         _loading = false;
         IsDirty = true;
@@ -143,6 +259,7 @@ public sealed class ShipmentViewModel : ObservableObject
     {
         _loading = true;
         _s.Recipient = new RecipientSnapshot { Name = p.Name, Department = p.Department, ContactName = p.ContactName, Address = p.Address.Clone() };
+        RefreshPostal();
         OnPropertyChanged(string.Empty);
         _loading = false;
         IsDirty = true;

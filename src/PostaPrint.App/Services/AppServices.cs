@@ -19,6 +19,8 @@ public sealed class AppServices
     public NamedJsonStore<ImportProfile> ImportProfiles { get; }
     public NamedJsonStore<PostaPrint.Rendering.LabelSheetSpec> LabelSheets { get; }
     public PostalCodeRepository PostalCodes { get; }
+    /// <summary>Irányítószám → település azonnali kereséshez (memóriában).</summary>
+    public PostalCodeLookup PostalLookup { get; }
     public BackupService Backup { get; }
     public SimulatedPrintBackend SimulatedPrinter { get; }
     public WindowsPrintBackend WindowsPrinter { get; }
@@ -49,6 +51,7 @@ public sealed class AppServices
         ImportProfiles = new NamedJsonStore<ImportProfile>(Db, "import_profiles");
         LabelSheets = new NamedJsonStore<PostaPrint.Rendering.LabelSheetSpec>(Db, "label_sheets");
         PostalCodes = new PostalCodeRepository(Db);
+        PostalLookup = new PostalCodeLookup(PostalCodes);
         Backup = new BackupService(paths, Db);
         SimulatedPrinter = new SimulatedPrintBackend(paths.SimulatedPrinterDirectory);
         WindowsPrinter = new WindowsPrintBackend();
@@ -60,11 +63,42 @@ public sealed class AppServices
 
         Senders.SeedDefaults();
         // Irányítószám-ellenőrzés, ha van importált adatbázis.
-        PostaPrint.Core.Model.AddressValidator.PostcodeCityCheck = (code, city) =>
+        PostaPrint.Core.Model.AddressValidator.PostcodeCityCheck = (code, city) => PostalLookup.Matches(code, city);
+        try { PostalLookup.Reload(); }
+        catch (Microsoft.Data.Sqlite.SqliteException ex) { App.Log("Irányítószámok betöltése sikertelen: " + ex.Message); }
+    }
+
+    public const string BuiltInPostalSource = "Magyar Posta – Iranyitoszam-Internet_uj.xlsx (beépített)";
+
+    /// <summary>A programmal szállított irányítószám-táblázat (a build a posta.hu-ról tölti le).</summary>
+    public static string BuiltInPostalCodesFile => Path.Combine(AppContext.BaseDirectory, "BeepitettAdatok", "Iranyitoszamok.xlsx");
+
+    /// <summary>
+    /// A beépített irányítószám-táblázat betöltése, ha még nincs adat, vagy a korábban betöltött beépített
+    /// változatnál újabb érkezett egy programfrissítéssel. Saját import esetén nem írja felül. Igaz, ha betöltött.
+    /// </summary>
+    public bool EnsureBuiltInPostalCodes()
+    {
+        var file = BuiltInPostalCodesFile;
+        if (!File.Exists(file)) return false;
+        var info = PostalCodes.Info();
+        var fileDate = File.GetLastWriteTime(file);
+        var needed = info == null || info.Count == 0 ||
+                     info.Source == BuiltInPostalSource && (info.SourceDate == null || fileDate > info.SourceDate.Value.AddMinutes(1));
+        if (!needed) return false;
+        try
         {
-            try { return PostalCodes.Count() > 0 ? PostalCodes.Matches(code, city) : null; }
-            catch (Microsoft.Data.Sqlite.SqliteException) { return null; }
-        };
+            var rows = PostaPrint.Integrations.PostalCodeImporter.Read(file);
+            if (rows.Count == 0) return false;
+            PostalCodes.Replace(rows, BuiltInPostalSource, fileDate);
+            PostalLookup.Reload();
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException or NotSupportedException)
+        {
+            App.Log("A beépített irányítószám-adatbázis nem tölthető be: " + ex.Message);
+            return false;
+        }
     }
 
     public void SaveSettings(AppSettings s)
