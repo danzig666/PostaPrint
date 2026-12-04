@@ -1,0 +1,57 @@
+<UserControl x:Class="PostaPrint.App.Views.FormsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PostaPrint.App.Controls">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="460"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource H1}" Text="Postai nyomtatványok"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                <StackPanel>
+                    <ItemsControl x:Name="FormsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}">
+                                    <StackPanel>
+                                        <TextBlock FontWeight="SemiBold"><Run Text="{Binding Form.Number, Mode=OneWay}"/> – <Run Text="{Binding Form.Title, Mode=OneWay}"/></TextBlock>
+                                        <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="{Binding Form.Url}"/>
+                                        <WrapPanel Margin="0,6,0,0">
+                                            <Button Content="Letöltés (posta.hu)" Tag="{Binding}" Click="Download_Click"/>
+                                            <Button Content="Importálás fájlból…" Tag="{Binding}" Click="Import_Click"/>
+                                            <Button Content="Előnézet" Tag="{Binding}" Click="Preview_Click"/>
+                                            <Button Content="Üres nyomtatvány PDF…" Tag="{Binding}" Click="BlankPdf_Click"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Tértivevény – tudnivalók" FontWeight="SemiBold"/>
+                            <TextBlock TextWrapping="Wrap" Margin="0,4,0,0" Text="• Belföld: a tértivevény a feladóvevényen és a borítékon jelölt különszolgáltatás (Ajánlott + Tértivevény). A program a Tértivevény választásakor az Ajánlottat automatikusan bejelöli."/>
+                            <TextBlock TextWrapping="Wrap" Text="• A korábbi, külön belföldi tértivevénylap már nem használható: a program történeti adatként sem nyomtatja."/>
+                            <TextBlock TextWrapping="Wrap" Text="• Elektronikus kézbesítési igazolás: a 4. rovatba írt e-mail-címre érkezik; a feladóvevény 4. lábjegyzete szerint."/>
+                            <TextBlock TextWrapping="Wrap" Text="• Nemzetközi küldemény: CN 07 tértivevény (3000400)."/>
+                            <TextBlock TextWrapping="Wrap" Text="• A program nem készít hivatalos igazolásnak látszó dokumentumot; a kézbesítési igazolást a Posta adja ki."/>
+                            <WrapPanel Margin="0,6,0,0">
+                                <Button Content="Tértivevény (posta.hu)" Click="ReturnReceiptInfo_Click"/>
+                                <Button Content="Helyes címzés (posta.hu)" Click="Addressing_Click"/>
+                                <Button Content="Nyomtatványok (posta.hu)" Click="FormsWeb_Click"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+        <DockPanel Grid.Column="2">
+            <TextBlock x:Name="PreviewTitle" DockPanel.Dock="Top" Style="{StaticResource H2}" Margin="0,8,0,6"/>
+            <c:PreviewPane x:Name="Preview"/>
+        </DockPanel>
+    </Grid>
+</UserControl>

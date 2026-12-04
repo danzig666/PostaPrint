@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Version>1.0.0</Version>
+    <Company>PostaPrint</Company>
+    <Product>PostaPrint</Product>
+    <Copyright>PostaPrint</Copyright>
+    <NeutralLanguage>hu-HU</NeutralLanguage>
+    <SatelliteResourceLanguages>hu;en</SatelliteResourceLanguages>
+    <NoWarn>$(NoWarn);CS1591;WPF0001</NoWarn>
+    <WinTfm>net10.0-windows10.0.19041.0</WinTfm>
+  </PropertyGroup>
+</Project>

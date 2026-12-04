@@ -1,0 +1,143 @@
+<UserControl x:Class="PostaPrint.App.Views.TemplateEditorPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PostaPrint.App.Controls"
+             Focusable="True">
+    <UserControl.Resources>
+        <c:PropertyTemplateSelector x:Key="PropSelector">
+            <c:PropertyTemplateSelector.HeaderTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Margin="0,10,0,2"/>
+                </DataTemplate>
+            </c:PropertyTemplateSelector.HeaderTemplate>
+            <c:PropertyTemplateSelector.TextTemplate>
+                <DataTemplate>
+                    <Grid Margin="0,2">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="130"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" FontSize="12" TextWrapping="Wrap" ToolTip="{Binding Hint}"/>
+                        <StackPanel Grid.Column="1">
+                            <TextBox Text="{Binding Text, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding Hint}" KeyDown="PropBox_KeyDown"/>
+                            <TextBlock Text="{Binding Error}" Foreground="{StaticResource ErrorBrush}" FontSize="11"/>
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </c:PropertyTemplateSelector.TextTemplate>
+            <c:PropertyTemplateSelector.MultilineTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="0,2">
+                        <TextBlock Text="{Binding Label}" FontSize="12"/>
+                        <TextBox Text="{Binding Text, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="44" ToolTip="{Binding Hint}"/>
+                        <TextBlock Text="{Binding Error}" Foreground="{StaticResource ErrorBrush}" FontSize="11"/>
+                    </StackPanel>
+                </DataTemplate>
+            </c:PropertyTemplateSelector.MultilineTemplate>
+            <c:PropertyTemplateSelector.BoolTemplate>
+                <DataTemplate>
+                    <CheckBox Content="{Binding Label}" IsChecked="{Binding Flag}" ToolTip="{Binding Hint}" Margin="0,2"/>
+                </DataTemplate>
+            </c:PropertyTemplateSelector.BoolTemplate>
+            <c:PropertyTemplateSelector.ChoiceTemplate>
+                <DataTemplate>
+                    <Grid Margin="0,2">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="130"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" FontSize="12"/>
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Options}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding Selected}"/>
+                    </Grid>
+                </DataTemplate>
+            </c:PropertyTemplateSelector.ChoiceTemplate>
+            <c:PropertyTemplateSelector.EditableChoiceTemplate>
+                <DataTemplate>
+                    <Grid Margin="0,2">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="130"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center" FontSize="12"/>
+                        <ComboBox Grid.Column="1" IsEditable="True" ItemsSource="{Binding Options}" Text="{Binding Text, UpdateSourceTrigger=LostFocus}" ToolTip="{Binding Hint}"/>
+                    </Grid>
+                </DataTemplate>
+            </c:PropertyTemplateSelector.EditableChoiceTemplate>
+        </c:PropertyTemplateSelector>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="340"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sablonok -->
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource H1}" Text="Sablonok"/>
+            <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                <Button Content="Szerkeszthető másolat" Click="Duplicate_Click" ToolTip="A beépített sablonok nem írhatók felül: saját másolat készül"/>
+                <Button Content="Új üres sablon…" Click="NewTemplate_Click"/>
+                <Button Content="Használat a beépített helyett" Click="UseInstead_Click"/>
+                <Button Content="Csomag importálása…" Click="ImportPackage_Click"/>
+                <Button Content="Csomag exportálása…" Click="ExportPackage_Click"/>
+                <Button Content="Törlés" Click="DeleteTemplate_Click"/>
+            </StackPanel>
+            <ListBox x:Name="TemplateList" SelectionChanged="TemplateList_SelectionChanged">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,2">
+                            <TextBlock Text="{Binding Title}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding Subtitle}" FontSize="11" Opacity="0.7"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <!-- Vászon -->
+        <DockPanel Grid.Column="2">
+            <WrapPanel DockPanel.Dock="Top" Margin="0,6,0,4">
+                <ComboBox x:Name="PageBox" Width="120" Margin="0,0,6,6" SelectionChanged="PageBox_SelectionChanged"/>
+                <Button Content="+ Elem" Click="AddElement_Click"/>
+                <Button Content="Másolás" Click="Copy_Click" ToolTip="Ctrl+C"/>
+                <Button Content="Beillesztés" Click="Paste_Click" ToolTip="Ctrl+V"/>
+                <Button Content="Kettőzés" Click="DuplicateElement_Click" ToolTip="Ctrl+D"/>
+                <Button Content="Törlés" Click="DeleteElement_Click" ToolTip="Del"/>
+                <Button Content="Előre" Click="ZUp_Click"/>
+                <Button Content="Hátra" Click="ZDown_Click"/>
+                <Button Content="↶" ToolTip="Visszavonás (Ctrl+Z)" Click="Undo_Click"/>
+                <Button Content="↷" ToolTip="Mégis (Ctrl+Y)" Click="Redo_Click"/>
+                <TextBlock Text="Illesztés:" VerticalAlignment="Center" Margin="6,0,4,6"/>
+                <ComboBox x:Name="SnapBox" Width="80" Margin="0,0,6,6" SelectionChanged="SnapBox_SelectionChanged"/>
+                <Button Style="{StaticResource Primary}" Content="Mentés (Ctrl+S)" Click="Save_Click"/>
+            </WrapPanel>
+            <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
+            <c:PreviewPane x:Name="Preview"/>
+        </DockPanel>
+
+        <!-- Elemek és tulajdonságok -->
+        <DockPanel Grid.Column="4">
+            <TextBlock DockPanel.Dock="Top" Text="Elemek" FontWeight="SemiBold" Margin="0,8,0,4"/>
+            <ListBox x:Name="ElementList" DockPanel.Dock="Top" Height="190" SelectionMode="Extended" SelectionChanged="ElementList_SelectionChanged">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis"/>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock x:Name="PropsTitle" DockPanel.Dock="Top" FontWeight="SemiBold" Margin="0,8,0,0"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                <StackPanel>
+                    <ItemsControl x:Name="Props" ItemTemplateSelector="{StaticResource PropSelector}"/>
+                    <StackPanel x:Name="BackgroundTools" Margin="0,8,0,0">
+                        <WrapPanel>
+                            <Button Content="Háttér importálása…" Click="ImportBackground_Click"/>
+                            <Button Content="Háttér eltávolítása" Click="RemoveBackground_Click"/>
+                        </WrapPanel>
+                        <TextBlock Text="Méretarány két pont távolsága alapján" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Style="{StaticResource Hint}" Text="Mérje meg az előnézet vonalzójával két ismert pont távolságát, és adja meg a valós (nyomtatványon mért) távolságot."/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBox x:Name="RefMeasured" Width="70" ToolTip="Előnézeten mért (mm)" Margin="0,0,6,6"/>
+                            <TextBox x:Name="RefActual" Width="70" ToolTip="Valós (mm)" Margin="0,0,6,6"/>
+                            <Button Content="Alkalmaz" Click="RefScale_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>

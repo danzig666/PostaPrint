@@ -1,0 +1,94 @@
+<Window x:Class="PostaPrint.App.Views.CalibrationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Kalibrációs varázsló" Width="900" Height="820" WindowStartupLocation="CenterOwner">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Style="{StaticResource Primary}" Content="Kalibráció mentése" Click="Save_Click"/>
+            <Button Content="Bezárás" IsCancel="True"/>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Hint}" Text="A kalibráció a nyomtató mechanikai eltérését javítja (eltolás, méretarány, kis elforgatás). Csak valódi méréssel ellenőrizhető: a program nem állítja, hogy a nyomat pontos, amíg Ön meg nem mérte."/>
+
+                <Border Style="{StaticResource Card}" Margin="0,10,0,10">
+                    <StackPanel>
+                        <TextBlock Text="1. Mit kalibrál?" FontWeight="SemiBold"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Nyomtatási profil (nyomtató + tálca + adagolás)" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="ProfileBox" DisplayMemberPath="Name" SelectionChanged="Target_Changed"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Dokumentum / papírméret" Style="{StaticResource FieldLabel}"/>
+                                <ComboBox x:Name="TemplateBox" DisplayMemberPath="Text" SelectionChanged="Target_Changed"/>
+                            </StackPanel>
+                        </Grid>
+                        <CheckBox x:Name="GeneralCheck" Margin="0,6,0,0" Content="Minden sablonra érvényes ezen a papírméreten (általános kalibráció)" Click="Target_Changed"/>
+                        <TextBlock x:Name="KeyText" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="2. Tesztoldal nyomtatása (kalibráció nélkül)" FontWeight="SemiBold"/>
+                        <TextBlock Style="{StaticResource Hint}" Text="Sarokjelek, célkeresztek (A és B), mm-skála, 100 mm-es szakaszok és adagolási nyíl. Nyomtassa 100%-os méretaránnyal, a profil szerinti tálcából."/>
+                        <Button Margin="0,8,0,0" HorizontalAlignment="Left" Content="Tesztoldal nyomtatása…" Click="PrintTest_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="3. Mérés (vonalzóval, olvasási helyzetben tartott lapon)" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="NominalText" Style="{StaticResource Hint}"/>
+                        <Grid Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Text="„A” kereszt X (bal éltől, mm)" Style="{StaticResource FieldLabel}"/><TextBox x:Name="MAx"/></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Text="„A” kereszt Y (felső éltől, mm)" Style="{StaticResource FieldLabel}"/><TextBox x:Name="MAy"/></StackPanel>
+                            <StackPanel Grid.Column="4"><TextBlock Text="Vízszintes szakasz hossza" Style="{StaticResource FieldLabel}"/><TextBox x:Name="MLx"/></StackPanel>
+                            <StackPanel Grid.Column="6"><TextBlock Text="Függőleges szakasz hossza" Style="{StaticResource FieldLabel}"/><TextBox x:Name="MLy"/></StackPanel>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Ferdeség: a vízszintes szakasz jobb vége mennyivel lejjebb (mm, fel = negatív)" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                                <TextBox x:Name="MSkew" Text="0"/>
+                            </StackPanel>
+                        </Grid>
+                        <Button Margin="0,8,0,0" HorizontalAlignment="Left" Content="Korrekció számítása" Click="Compute_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="4. Korrekció (kézzel is finomítható, 0,1 mm lépésben)" FontWeight="SemiBold"/>
+                        <Grid Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Eltolás X (mm)" Style="{StaticResource FieldLabel}"/>
+                                <DockPanel><Button DockPanel.Dock="Right" Content="+" Padding="6,2" Margin="2,0,0,0" Tag="x+" Click="Step_Click"/><Button DockPanel.Dock="Right" Content="−" Padding="6,2" Margin="2,0,0,0" Tag="x-" Click="Step_Click"/><TextBox x:Name="COx"/></DockPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Eltolás Y (mm)" Style="{StaticResource FieldLabel}"/>
+                                <DockPanel><Button DockPanel.Dock="Right" Content="+" Padding="6,2" Margin="2,0,0,0" Tag="y+" Click="Step_Click"/><Button DockPanel.Dock="Right" Content="−" Padding="6,2" Margin="2,0,0,0" Tag="y-" Click="Step_Click"/><TextBox x:Name="COy"/></DockPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="4"><TextBlock Text="Méretarány X" Style="{StaticResource FieldLabel}"/><TextBox x:Name="CSx"/></StackPanel>
+                            <StackPanel Grid.Column="6"><TextBlock Text="Méretarány Y" Style="{StaticResource FieldLabel}"/><TextBox x:Name="CSy"/></StackPanel>
+                            <StackPanel Grid.Column="8"><TextBlock Text="Elforgatás (°)" Style="{StaticResource FieldLabel}"/><TextBox x:Name="CRot"/></StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="ResultText" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Content="Ellenőrző nyomat a korrekcióval…" Click="PrintVerify_Click"/>
+                            <Button Content="Visszaállítás (nincs korrekció)" Click="Reset_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+dist/
+artifacts/
+src/PostaPrint.Setup/payload/
+TestResults/

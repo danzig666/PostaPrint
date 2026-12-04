@@ -1,0 +1,38 @@
+<UserControl x:Class="PostaPrint.App.Controls.AddressEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- DataContext: PostalAddress -->
+    <StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="90"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="Irányítószám" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding PostalCode}"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="Település" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding City}"/></StackPanel>
+            <StackPanel Grid.Column="4"><TextBlock Text="Kerület / településrész" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding District}"/></StackPanel>
+        </Grid>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="110"/><ColumnDefinition Width="8"/><ColumnDefinition Width="80"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="Közterület neve" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding StreetName}"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="Jellege" Style="{StaticResource FieldLabel}"/><ComboBox IsEditable="True" x:Name="TypeBox" Text="{Binding StreetType}"/></StackPanel>
+            <StackPanel Grid.Column="4"><TextBlock Text="Házszám" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding HouseNumber}"/></StackPanel>
+        </Grid>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="Épület, emelet, ajtó" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding BuildingDetail}"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="Helyrajzi szám" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding ParcelNumber}"/></StackPanel>
+            <StackPanel Grid.Column="4"><TextBlock Text="Postafiók" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding PoBox}"/></StackPanel>
+        </Grid>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Text="Ország (üres = Magyarország)" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding Country}"/></StackPanel>
+            <StackPanel Grid.Column="2"><TextBlock Text="Külföldi utcasor" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding ForeignStreetLine}"/></StackPanel>
+        </Grid>
+    </StackPanel>
+</UserControl>

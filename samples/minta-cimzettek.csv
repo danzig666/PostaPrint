@@ -1,0 +1,8 @@
+﻿Név;Szervezeti egység;Kapcsolattartó;Irányítószám;Település;Közterület neve;Közterület jellege;Házszám;Épület/emelet/ajtó;Postafiók;Ország;E-mail;Kategória;Megjegyzés
+Mintaváros Önkormányzata;Polgármesteri Hivatal;;1234;Mintaváros;Fő;tér;12.;;;;titkarsag@mintavaros.invalid;Önkormányzat;Fiktív minta
+Példafalva Község Önkormányzata;;Minta Jegyző;4321;Példafalva;Kossuth Lajos;utca;1.;;;;;Önkormányzat;Fiktív minta
+Tesztelő Tervező Kft.;;Kovács Teszt;9999;Kitaláltfalu;Petőfi Sándor;utca;25/B.;II. em. 3.;;;iroda@teszt.invalid;Partner;Fiktív minta
+Árvíztűrő Ügyvédi Iroda;;Dr. Tükörfúró Gépész;8888;Ékezetváros;Őrház;köz;7.;;;;;Ügyvéd;Ékezetpróba
+Mintahatóság Hivatala;Építésügyi Osztály;;7777;Hatóságfalva;;;;;123;;;Hatóság;Postafiókos cím
+Musterfirma GmbH;;Max Muster;1010;Wien;Musterstraße 1;;;;;Ausztria;;Partner;Külföldi cím – fiktív
+Nagyon Hosszú Nevű Mintaváros-Kistérségi Többcélú Önkormányzati Társulás Munkaszervezete;Pénzügyi és Gazdálkodási Osztály;;1234;Mintaváros;Hosszú nevű közterület;sétány;100.;A épület;;;;Önkormányzat;Hosszú név próbája

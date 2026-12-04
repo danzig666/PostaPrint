@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(WinTfm)</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\PostaPrint.Core\PostaPrint.Core.csproj" />
+    <ProjectReference Include="..\PostaPrint.Templates\PostaPrint.Templates.csproj" />
+    <ProjectReference Include="..\PostaPrint.Rendering\PostaPrint.Rendering.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,127 @@
+<UserControl x:Class="PostaPrint.App.Views.BulkPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource H1}" Text="Tömeges levelezés"/>
+        <TabControl>
+            <TabItem Header="1. Előkészítés">
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="340"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="Címzettek" FontWeight="SemiBold"/>
+                                    <Button Margin="0,6,0,0" Content="Excel/CSV betöltése…" Click="LoadFile_Click"/>
+                                    <TextBlock Text="vagy a címjegyzékből:" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="BookCategory" DisplayMemberPath="Text"/>
+                                    <CheckBox x:Name="BookFavorites" Content="csak kedvencek"/>
+                                    <Button Content="Címjegyzékből" Click="LoadBook_Click"/>
+                                    <TextBlock x:Name="SourceText" Style="{StaticResource Hint}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <TextBlock Text="Közös beállítások" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Feladó" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="SenderBox" DisplayMemberPath="Name"/>
+                                    <TextBlock Text="Küldeménytípus (soronként felülírható a fájlból)" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="KindBox" DisplayMemberPath="Text" SelectedValuePath="Value"/>
+                                    <WrapPanel>
+                                        <CheckBox x:Name="Priority" Content="Elsőbbségi"/>
+                                        <CheckBox x:Name="Personal" Content="Saját kézbe"/>
+                                        <CheckBox x:Name="Eproof" Content="E-igazolás"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="Boríték" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="EnvelopeBox" DisplayMemberPath="Text" SelectedValuePath="Value"/>
+                                    <WrapPanel>
+                                        <CheckBox x:Name="WindowEnv" Content="Ablakos"/>
+                                        <CheckBox x:Name="ShowSender" Content="Feladó" IsChecked="True"/>
+                                        <CheckBox x:Name="ShowLogo" Content="Logó" IsChecked="True"/>
+                                        <CheckBox x:Name="ShowMarks" Content="Postai jelzések" IsChecked="True"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="Projekt" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="ProjectBox"/>
+                                    <TextBlock Text="Iktatószám (soronként felülírható)" Style="{StaticResource FieldLabel}"/>
+                                    <TextBox x:Name="FileNumberBox"/>
+                                    <CheckBox x:Name="AssignIds" Margin="0,8,0,0">
+                                        <TextBlock TextWrapping="Wrap" Text="Azonosító nélküli nyilvántartott tételekhez a következő importált, szabad azonosítók hozzárendelése (sorrendben)"/>
+                                    </CheckBox>
+                                    <Button Margin="0,10,0,0" Style="{StaticResource Primary}" Content="Küldemények létrehozása" Click="Create_Click"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <DockPanel Grid.Column="2">
+                        <WrapPanel DockPanel.Dock="Top">
+                            <Button Content="Mind kijelöl" Click="All_Click"/>
+                            <Button Content="Egyik sem" Click="None_Click"/>
+                            <Button Content="Hibásak kizárása" Click="ExcludeErrors_Click"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="RowsSummary" DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+                        <DataGrid x:Name="RowsGrid" IsReadOnly="False">
+                            <DataGrid.Columns>
+                                <DataGridCheckBoxColumn Header="Feldolgoz" Binding="{Binding Include, UpdateSourceTrigger=PropertyChanged}"/>
+                                <DataGridTextColumn Header="Név" Binding="{Binding Name}" IsReadOnly="True" Width="2*"/>
+                                <DataGridTextColumn Header="Irsz." Binding="{Binding PostalCode}" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Település" Binding="{Binding City}" IsReadOnly="True" Width="*"/>
+                                <DataGridTextColumn Header="Cím" Binding="{Binding Street}" IsReadOnly="True" Width="1.5*"/>
+                                <DataGridTextColumn Header="Ismétlődés" Binding="{Binding DuplicateText}" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="Ellenőrzés" Binding="{Binding IssuesText}" IsReadOnly="True" Width="2*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+            <TabItem x:Name="BatchesTab" Header="2. Kötegek, nyomtatás, export">
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="300"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Kötegek" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <ListBox x:Name="BatchList" SelectionChanged="BatchList_SelectionChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,2">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding Subtitle}" FontSize="11" Opacity="0.75"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                    <DockPanel Grid.Column="2">
+                        <WrapPanel DockPanel.Dock="Top">
+                            <CheckBox x:Name="OnlyUnprinted" Content="Csak a még nem nyomtatottak (folytatás)" IsChecked="True" Click="OnlyUnprinted_Click"/>
+                        </WrapPanel>
+                        <WrapPanel DockPanel.Dock="Top">
+                            <Button Style="{StaticResource Primary}" Content="Csoportos nyomtatás…" Click="PrintBatch_Click"/>
+                            <Button Content="PDF-export…" Click="PdfBatch_Click"/>
+                            <Button Content="Etikettív…" Click="Labels_Click"/>
+                            <Button Content="Feladójegyzék…" Click="PostingList_Click"/>
+                            <Button Content="Feladva" Click="Posted_Click"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="BatchSummary" DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+                        <DataGrid x:Name="BatchGrid">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Belső azonosító" Binding="{Binding InternalId}" Width="110"/>
+                                <DataGridTextColumn Header="Címzett" Binding="{Binding Recipient}" Width="2*"/>
+                                <DataGridTextColumn Header="Település" Binding="{Binding City}" Width="*"/>
+                                <DataGridTextColumn Header="Típus" Binding="{Binding Kind}" Width="*"/>
+                                <DataGridTextColumn Header="Azonosító" Binding="{Binding Tracking}" Width="150"/>
+                                <DataGridTextColumn Header="Állapot" Binding="{Binding Status}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

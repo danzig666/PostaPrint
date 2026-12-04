@@ -1,0 +1,58 @@
+<Window x:Class="PostaPrint.App.Views.PrintAllWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:PostaPrint.App.Controls"
+        Title="Nyomtatás" Width="900" Height="640" WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip">
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource H2}" Margin="0,0,0,6" Text="Nyomtatási lépések"/>
+            <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,8,0,0"
+                       Text="Minden lépés előtt a program megáll: tegye be a megfelelő papírt/borítékot, majd indítsa a nyomtatást. A „sorba küldve” állapot nem jelenti, hogy a lap ténylegesen kinyomtatódott."/>
+            <ListBox x:Name="StepsList" SelectionChanged="StepsList_SelectionChanged">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,3">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding StateText}" FontSize="11" Opacity="0.8" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+        <DockPanel Grid.Column="2">
+            <TextBlock x:Name="StepTitle" DockPanel.Dock="Top" Style="{StaticResource H2}" Margin="0,0,0,6"/>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                <Button x:Name="PrintButton" Style="{StaticResource Primary}" Content="Papír betéve – nyomtatás" Click="Print_Click"/>
+                <Button x:Name="SkipButton" Content="Kihagyás" Click="Skip_Click"/>
+                <Button x:Name="CloseButton" Content="Bezárás" Click="Close_Click"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="Nyomtatási profil" Style="{StaticResource FieldLabel}"/>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Sor megnyitása" Margin="6,0,0,0" Click="Queue_Click"/>
+                    <ComboBox x:Name="ProfileBox" SelectionChanged="ProfileBox_SelectionChanged"/>
+                </DockPanel>
+                <CheckBox x:Name="BackgroundCheck" Margin="0,6,0,0" Content="Teljes nyomtatvány üres papírra (háttérrel)" Checked="Background_Changed" Unchecked="Background_Changed"/>
+                <TextBlock x:Name="FeedText" TextWrapping="Wrap" Margin="0,6,0,0"/>
+            </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <c:FeedGuide x:Name="Guide" Height="230" Margin="0,8"/>
+                    <ItemsControl x:Name="WarningsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Text}" Foreground="{Binding Brush}" TextWrapping="Wrap" Margin="0,2"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="ResultText" TextWrapping="Wrap" Margin="0,8,0,0" FontWeight="SemiBold"/>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</Window>

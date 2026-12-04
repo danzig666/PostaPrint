@@ -1,0 +1,163 @@
+<UserControl x:Class="PostaPrint.App.Views.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource H1}" Text="Beállítások és mentés"/>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+            <Button Style="{StaticResource Primary}" Content="Beállítások mentése (Ctrl+S)" Click="Save_Click"/>
+            <TextBlock x:Name="StatusText" VerticalAlignment="Center" Style="{StaticResource Hint}" Margin="6,0,0,6"/>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+            <WrapPanel Orientation="Horizontal" ItemWidth="560">
+                <!-- Megjelenés -->
+                <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                    <StackPanel>
+                        <TextBlock Text="Megjelenés" FontWeight="SemiBold"/>
+                        <TextBlock Text="Téma" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox x:Name="ThemeBox" DisplayMemberPath="Text" SelectedValuePath="Value"/>
+                        <TextBlock Text="Képernyő-kalibráció az 1:1 nézethez" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock Style="{StaticResource Hint}" Text="Mérje meg vonalzóval az alábbi, névlegesen 100 mm-es sávot a monitoron, és írja be a mért hosszt."/>
+                        <Border x:Name="ScreenBar" Height="14" HorizontalAlignment="Left" Background="{StaticResource BrandBrush}" Margin="0,6,0,4"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Mért hossz (mm):" VerticalAlignment="Center" Margin="0,0,6,6"/>
+                            <TextBox x:Name="ScreenMeasured" Width="80" Margin="0,0,6,6"/>
+                            <Button Content="Alkalmazás" Click="ScreenScale_Click"/>
+                            <Button Content="Alaphelyzet" Click="ScreenReset_Click"/>
+                        </StackPanel>
+                        <TextBlock x:Name="ScreenScaleText" Style="{StaticResource Hint}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- PDF és fájlok -->
+                <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                    <StackPanel>
+                        <TextBlock Text="PDF és fájlnevek" FontWeight="SemiBold"/>
+                        <TextBlock Text="Alapértelmezett mentési hely (helyi, hálózati meghajtó vagy \\NAS\megosztás)" Style="{StaticResource FieldLabel}"/>
+                        <DockPanel><Button DockPanel.Dock="Right" Content="Tallózás…" Margin="6,0,0,0" Click="BrowsePdf_Click"/><TextBox x:Name="PdfDir"/></DockPanel>
+                        <WrapPanel Margin="0,6,0,0">
+                            <CheckBox x:Name="SubSender" Content="Alkönyvtár feladónként"/>
+                            <CheckBox x:Name="SubProject" Content="projektenként"/>
+                            <CheckBox x:Name="SubDate" Content="év/hónap szerint"/>
+                        </WrapPanel>
+                        <TextBlock Text="Fájlnévsablon" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="NameTemplate" TextChanged="NameTemplate_TextChanged" FontFamily="Consolas"/>
+                        <TextBlock Style="{StaticResource Hint}" Text="Helyőrzők: {datum} {ido} {felado} {cimzett} {telepules} {dokumentum} {meret} {projekt} {iktatoszam} {azonosito} {belso}"/>
+                        <TextBlock x:Name="NameExample" Style="{StaticResource Hint}" FontFamily="Consolas" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Postai beállítások -->
+                <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                    <StackPanel>
+                        <TextBlock Text="Postai nyomtatványok" FontWeight="SemiBold"/>
+                        <CheckBox x:Name="FormsBlank" Margin="0,6,0,0">
+                            <TextBlock TextWrapping="Wrap" Text="Feladóvevény és CN 07: alapértelmezésben teljes nyomtatvány üres papírra (a hivatalos háttérrel). Kikapcsolva: csak az adatok, előnyomott nyomtatványra."/>
+                        </CheckBox>
+                        <CheckBox x:Name="BarcodeAllowed" Margin="0,6,0,0">
+                            <TextBlock TextWrapping="Wrap" Text="Saját vonalkód (küldeményazonosító) nyomtatása – csak ha a Magyar Posta erre írásban engedélyt adott és a nyomtatási minőség megfelel a feltételeinek."/>
+                        </CheckBox>
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="A régi belföldi tértivevénylap nem használható, ezért a program nem nyomtatja. A program nem állít elő hivatalos igazolásnak látszó dokumentumot, és nem generál küldeményazonosítót."/>
+                    </StackPanel>
+                </Border>
+
+                <!-- EFJ -->
+                <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                    <StackPanel>
+                        <TextBlock Text="Elektronikus feladójegyzék (EFJ) – kísérleti" FontWeight="SemiBold"/>
+                        <CheckBox x:Name="EfjEnabled" Margin="0,6,0,0">
+                            <TextBlock TextWrapping="Wrap" Text="EFJ XML-export engedélyezése a Küldeménynaplóban. A specifikáció a Posta tulajdona; használatához a Posta hozzájárulása és mintafájl-jóváhagyás szükséges."/>
+                        </CheckBox>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Text="Vevőkód (10 számjegy)" Style="{StaticResource FieldLabel}"/><TextBox x:Name="EfjCustomer"/></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Text="Megállapodás (8 számjegy)" Style="{StaticResource FieldLabel}"/><TextBox x:Name="EfjContract"/></StackPanel>
+                        </Grid>
+                        <TextBlock Text="Feladó neve" Style="{StaticResource FieldLabel}"/>
+                        <TextBox x:Name="EfjName"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="80"/><ColumnDefinition Width="8"/><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                            <StackPanel><TextBlock Text="Irsz." Style="{StaticResource FieldLabel}"/><TextBox x:Name="EfjZip"/></StackPanel>
+                            <StackPanel Grid.Column="2"><TextBlock Text="Település" Style="{StaticResource FieldLabel}"/><TextBox x:Name="EfjCity"/></StackPanel>
+                            <StackPanel Grid.Column="4"><TextBlock Text="Közelebbi cím" Style="{StaticResource FieldLabel}"/><TextBox x:Name="EfjAddress"/></StackPanel>
+                        </Grid>
+                        <TextBlock Text="Tértivevény visszaküldési módja (szerződés szerint)" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox x:Name="EfjTvMode" DisplayMemberPath="Text" SelectedValuePath="Value"/>
+                        <Button Margin="0,6,0,0" HorizontalAlignment="Left" Content="Kitöltés a feladói profilból…" Click="EfjFromSender_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Mentés -->
+                <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                    <StackPanel>
+                        <TextBlock Text="Biztonsági mentés" FontWeight="SemiBold"/>
+                        <WrapPanel Margin="0,6,0,0">
+                            <CheckBox x:Name="AutoBackup" Content="Automatikus mentés indításkor, ha esedékes; gyakoriság (óra):"/>
+                            <TextBox x:Name="BackupHours" Width="60" Margin="0,0,12,0"/>
+                            <TextBlock Text="Megőrzött mentések:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBox x:Name="BackupKeep" Width="60"/>
+                        </WrapPanel>
+                        <TextBlock Text="Mentési könyvtár (üres = adatkönyvtár\Mentesek)" Style="{StaticResource FieldLabel}"/>
+                        <DockPanel><Button DockPanel.Dock="Right" Content="Tallózás…" Margin="6,0,0,0" Click="BrowseBackup_Click"/><TextBox x:Name="BackupDir"/></DockPanel>
+                        <TextBlock Text="Másodlagos mentési hely, pl. NAS (\\szerver\megosztás\PostaPrint)" Style="{StaticResource FieldLabel}"/>
+                        <DockPanel><Button DockPanel.Dock="Right" Content="Tallózás…" Margin="6,0,0,0" Click="BrowseNas_Click"/><TextBox x:Name="NasDir"/></DockPanel>
+                        <TextBlock Style="{StaticResource Hint}" Text="Az adatbázis mindig helyi lemezen marad: hálózati megosztáson több gépről egyszerre használt SQLite adatvesztést okozhat. A NAS a mentések helye."/>
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Content="Mentés most" Click="BackupNow_Click"/>
+                            <Button Content="Visszaállítás a kijelöltből…" Click="Restore_Click"/>
+                            <Button Content="Visszaállítás fájlból…" Click="RestoreFile_Click"/>
+                        </WrapPanel>
+                        <ListBox x:Name="BackupList" MaxHeight="150" FontSize="12">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
+                                        <Run Text="{Binding FileName, Mode=OneWay}"/>
+                                        <Run Text="{Binding SizeText, Mode=OneWay}" Foreground="Gray"/>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+
+                <!-- Adatok -->
+                <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                    <StackPanel>
+                        <TextBlock Text="Adatok" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="DataDirText" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        <WrapPanel Margin="0,6,0,0">
+                            <Button Content="Adatkönyvtár megnyitása" Click="OpenData_Click"/>
+                            <Button Content="Napló megnyitása" Click="OpenLog_Click"/>
+                        </WrapPanel>
+                        <TextBlock Text="Irányítószám-adatbázis" Style="{StaticResource FieldLabel}"/>
+                        <TextBlock x:Name="PostalInfo" TextWrapping="Wrap"/>
+                        <WrapPanel Margin="0,4,0,0">
+                            <Button Content="Importálás (XLSX/CSV)…" Click="ImportPostal_Click"/>
+                            <Button Content="Irányítószám-kereső (posta.hu)" Click="PostalWeb_Click"/>
+                        </WrapPanel>
+                        <TextBlock Text="Exportálás és törlés" Style="{StaticResource FieldLabel}"/>
+                        <WrapPanel>
+                            <Button Content="Minden adat exportálása (XLSX)…" Click="ExportAll_Click"/>
+                            <Button Content="Minden adat törlése…" Click="DeleteAll_Click"/>
+                        </WrapPanel>
+                        <TextBlock Style="{StaticResource Hint}" Text="A program nem küld adatot külső szerverre (nincs telemetria). Internetet csak a felhasználó által kezdeményezett műveletek használnak (nyomtatvány letöltése, posta.hu megnyitása)."/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Névjegy -->
+                <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                    <StackPanel>
+                        <TextBlock Text="Névjegy és dokumentáció" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="AboutText" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        <WrapPanel Margin="0,6,0,0">
+                            <Button Content="Felhasználói kézikönyv" Tag="Felhasznaloi-kezikonyv.md" Click="Doc_Click"/>
+                            <Button Content="Xerox beállítási útmutató" Tag="Xerox-VersaLink-C7125-beallitas.md" Click="Doc_Click"/>
+                            <Button Content="Hardverteszt-ellenőrzőlista" Tag="Hardverteszt-ellenorzolista.md" Click="Doc_Click"/>
+                            <Button Content="Nem ellenőrzött funkciók" Tag="Nem-ellenorzott-funkciok.md" Click="Doc_Click"/>
+                            <Button Content="Licencek" Tag="Licencek.md" Click="Doc_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </WrapPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

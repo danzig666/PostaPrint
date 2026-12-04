@@ -1,0 +1,108 @@
+<UserControl x:Class="PostaPrint.App.Views.SendersPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PostaPrint.App.Controls">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource H1}" Text="Feladók"/>
+            <WrapPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <Button Content="Új feladó" Click="New_Click"/>
+                <Button Content="Másolat" Click="Duplicate_Click"/>
+                <Button Content="Törlés" Click="Delete_Click"/>
+            </WrapPanel>
+            <ListBox x:Name="List" DisplayMemberPath="Name" SelectionChanged="List_SelectionChanged"/>
+        </DockPanel>
+        <DockPanel Grid.Column="2" x:Name="Editor">
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                <Button Style="{StaticResource Primary}" Content="Mentés (Ctrl+S)" Click="Save_Click"/>
+                <Button Content="Elvetés" Click="Revert_Click"/>
+                <TextBlock x:Name="StatusText" VerticalAlignment="Center" Style="{StaticResource Hint}" Margin="8,0,0,6"/>
+            </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+                <StackPanel>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Alapadatok" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="A program nem talál ki adatot: csak a ténylegesen megadott mezők kerülnek a nyomtatványokra."/>
+                            <TextBlock Text="Név (cégnév)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Name}"/>
+                            <TextBlock Text="Székhely (tájékoztató, nem kerül a borítékra)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding Seat}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel><TextBlock Text="Kapcsolattartó" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding ContactName}"/></StackPanel>
+                                <StackPanel Grid.Column="2"><TextBlock Text="Telefon" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding Phone}"/></StackPanel>
+                                <StackPanel Grid.Column="4"><TextBlock Text="E-mail" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding Email}"/></StackPanel>
+                            </Grid>
+                            <TextBlock Text="Kézbesítési igazolás alapértelmezett e-mail-címe" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Text="{Binding ProofEmail}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Levelezési cím (a borítékon és a feladóvevényen)" FontWeight="SemiBold"/>
+                            <c:AddressEditor DataContext="{Binding MailingAddress}"/>
+                            <CheckBox x:Name="DiffReturn" Margin="0,10,0,0" Content="Eltérő visszaküldési cím (tértivevényhez, kézbesítési igazoláshoz)" IsChecked="{Binding UseDifferentReturnAddress}"/>
+                            <c:AddressEditor DataContext="{Binding ReturnAddress}" IsEnabled="{Binding IsChecked, ElementName=DiffReturn}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Logó és alapértelmezések" FontWeight="SemiBold"/>
+                            <DockPanel Margin="0,6,0,0">
+                                <Button DockPanel.Dock="Right" Content="Tallózás…" Margin="6,0,0,0" Click="Logo_Click"/>
+                                <Button DockPanel.Dock="Right" Content="Eltávolítás" Margin="6,0,0,0" Click="RemoveLogo_Click"/>
+                                <TextBox Text="{Binding LogoPath}" IsReadOnly="True"/>
+                            </DockPanel>
+                            <Image x:Name="LogoPreview" MaxHeight="60" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Alapértelmezett boríték" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="EnvelopeBox" SelectedValuePath="Value" SelectedValue="{Binding DefaultEnvelope}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Alapértelmezett küldeménytípus" Style="{StaticResource FieldLabel}"/>
+                                    <ComboBox x:Name="KindBox" SelectedValuePath="Value" SelectedValue="{Binding DefaultShipmentKind}"/>
+                                </StackPanel>
+                            </Grid>
+                            <WrapPanel Margin="0,6,0,0">
+                                <CheckBox x:Name="DefPriority" Content="Elsőbbségi"/>
+                                <CheckBox x:Name="DefPersonal" Content="Saját kézbe"/>
+                                <CheckBox x:Name="DefEproof" Content="Elektronikus kézbesítési igazolás"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Feladóhoz rendelt sablonok" FontWeight="SemiBold"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="A beépített sablon helyett ennél a feladónál használt saját sablon (pl. logós boríték). Üres = a globális beállítás."/>
+                            <ItemsControl x:Name="OverridesList" Margin="0,6,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="260"/><ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding BuiltInName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            <ComboBox Grid.Column="1" ItemsSource="{Binding Options}" DisplayMemberPath="Text" SelectedValuePath="Value" SelectedValue="{Binding Selected}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>

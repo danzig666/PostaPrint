@@ -1,0 +1,27 @@
+<UserControl x:Class="PostaPrint.App.Controls.PreviewPane"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:PostaPrint.App.Controls">
+    <DockPanel>
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+            <Button Width="38" ToolTip="Kicsinyítés (Ctrl + egérgörgő)" Click="ZoomOut_Click"><TextBlock Text="&#xE71F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/></Button>
+            <TextBlock x:Name="ZoomText" Width="52" TextAlignment="Center" VerticalAlignment="Center" Text="100%"/>
+            <Button Width="38" ToolTip="Nagyítás (Ctrl + egérgörgő)" Click="ZoomIn_Click"><TextBlock Text="&#xE8A3;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/></Button>
+            <Button Content="Igazítás" Margin="4,0,0,0" ToolTip="Az ablakhoz igazítás" Click="Fit_Click"/>
+            <Button Content="1:1" Margin="4,0,0,0" ToolTip="Valós méret (a képernyő-kalibráció szerint)" Click="Actual_Click"/>
+            <Separator Width="10" Background="Transparent"/>
+            <ToggleButton x:Name="RulersToggle" Content="Vonalzó" IsChecked="True" Margin="2,0" Click="Toggle_Click"/>
+            <ToggleButton x:Name="GridToggle" Content="Rács" Margin="2,0" Click="Toggle_Click"/>
+            <ToggleButton x:Name="ZonesToggle" Content="Zónák" IsChecked="True" Margin="2,0" ToolTip="Postai zónák és segédvonalak (nem nyomtatódnak)" Click="Toggle_Click"/>
+            <ToggleButton x:Name="BackgroundToggle" Content="Háttér" IsChecked="True" Margin="2,0" ToolTip="Nyomtatványháttér megjelenítése" Click="Toggle_Click"/>
+            <ToggleButton x:Name="MarginToggle" Content="Nyomtatási terület" Margin="2,0" ToolTip="A nyomtató által nem nyomtatható szegély szemléltetése" Click="Toggle_Click"/>
+            <ToggleButton x:Name="PrintableOnlyToggle" Content="Csak nyomtatandó" Margin="2,0" ToolTip="Pontosan az, ami a papírra kerül" Click="Toggle_Click"/>
+        </WrapPanel>
+        <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Margin="2,4,0,0" Opacity="0.75" FontSize="11" TextTrimming="CharacterEllipsis"/>
+        <Border BorderThickness="1" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Background="{DynamicResource PreviewBackdropBrush}">
+            <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" SizeChanged="Scroller_SizeChanged">
+                <c:PageView x:Name="View" HorizontalAlignment="Center" VerticalAlignment="Top"/>
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+</UserControl>

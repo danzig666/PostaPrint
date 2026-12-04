@@ -1,0 +1,59 @@
+<Window x:Class="PostaPrint.App.Views.LabelSheetWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:PostaPrint.App.Controls"
+        Title="Etikettív" Width="1200" Height="860" WindowStartupLocation="CenterOwner">
+    <Grid Margin="16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="330"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom">
+                <Border Style="{StaticResource Card}" Background="{DynamicResource SystemFillColorCautionBackgroundBrush}">
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Text="Figyelem: részben felhasznált etikettív újbóli behúzásakor a hiányzó etikettek helyén a ragasztó szabadon marad, a lap leválhat a nyomtató belsejében. Csak akkor használja a kezdőpozíciót, ha az etikett gyártója és a nyomtató ezt megengedi; egyébként mindig teljes ívre nyomtasson."/>
+                </Border>
+                <WrapPanel>
+                    <Button Style="{StaticResource Primary}" Content="Nyomtatás…" Click="Print_Click"/>
+                    <Button Content="PDF…" Click="Pdf_Click"/>
+                    <Button Content="Beállítás mentése" Click="SaveSpec_Click"/>
+                    <Button Content="Bezárás" IsCancel="True"/>
+                </WrapPanel>
+            </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Ív" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="PresetBox" DisplayMemberPath="Name" SelectionChanged="PresetBox_SelectionChanged"/>
+                    <TextBlock Text="Etikett-sablon" Style="{StaticResource FieldLabel}"/>
+                    <ComboBox x:Name="TemplateBox" DisplayMemberPath="Name" SelectionChanged="Changed"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="Oszlopok" Style="{StaticResource FieldLabel}"/><TextBox x:Name="Cols" TextChanged="Changed"/></StackPanel>
+                        <StackPanel Grid.Column="2"><TextBlock Text="Sorok" Style="{StaticResource FieldLabel}"/><TextBox x:Name="Rows" TextChanged="Changed"/></StackPanel>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="Etikett szélesség (mm)" Style="{StaticResource FieldLabel}"/><TextBox x:Name="LW" TextChanged="Changed"/></StackPanel>
+                        <StackPanel Grid.Column="2"><TextBlock Text="Etikett magasság (mm)" Style="{StaticResource FieldLabel}"/><TextBox x:Name="LH" TextChanged="Changed"/></StackPanel>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="Bal margó (mm)" Style="{StaticResource FieldLabel}"/><TextBox x:Name="ML" TextChanged="Changed"/></StackPanel>
+                        <StackPanel Grid.Column="2"><TextBlock Text="Felső margó (mm)" Style="{StaticResource FieldLabel}"/><TextBox x:Name="MT" TextChanged="Changed"/></StackPanel>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="8"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="Vízszintes köz (mm)" Style="{StaticResource FieldLabel}"/><TextBox x:Name="GX" TextChanged="Changed"/></StackPanel>
+                        <StackPanel Grid.Column="2"><TextBlock Text="Függőleges köz (mm)" Style="{StaticResource FieldLabel}"/><TextBox x:Name="GY" TextChanged="Changed"/></StackPanel>
+                    </Grid>
+                    <TextBlock Text="Kezdőpozíció (az első lapon kihagyott, már felhasznált etikettek száma)" Style="{StaticResource FieldLabel}" TextWrapping="Wrap"/>
+                    <TextBox x:Name="Start" Text="0" TextChanged="Changed"/>
+                    <CheckBox x:Name="Outlines" Content="Etikettkörvonalak az előnézetben" IsChecked="True" Click="Changed"/>
+                    <TextBlock x:Name="Issues" TextWrapping="Wrap" Foreground="{StaticResource WarningBrush}" Margin="0,6,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+        <c:PreviewPane x:Name="Preview" Grid.Column="2"/>
+    </Grid>
+</Window>
