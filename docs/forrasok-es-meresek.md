@@ -187,8 +187,9 @@ Forrás: https://download.support.xerox.com/pub/docs/VLC70XX/userdocs/any-os/en_
 - Telepítő: saját, felhasználói szintű telepítő (`PostaPrint-<verzió>-Setup.exe`, nincs rendszergazdai jog,
   nincs harmadik féltől származó licencfeltétel). A WiX v6+ „Open Source Maintenance Fee” EULA-ja
   miatt nem használjuk.
-- A hivatalos postai PDF-eket a program **nem tartalmazza** (a Magyar Posta szellemi tulajdona);
-  a felhasználó a programból tölti le őket a hivatalos URL-ről, vagy saját fájlból importálja.
+- A hivatalos postai PDF-ek (a Magyar Posta szellemi tulajdona) nincsenek a forrástárolóban: a build
+  (`DownloadOfficialForms` MSBuild-cél) a hivatalos URL-ről tölti le őket, és a program mellé teszi
+  (`BeepitettNyomtatvanyok`). A felhasználó által letöltött vagy importált példány elsőbbséget kap.
 - Szövegtördelés: egyetlen elrendezési lépés (`LayoutEngine`) a betűtípusfájl metrikáiból számolt
   szélességekkel; az előnézet, a PDF és a nyomtatás ugyanazt a mm-alapú megjelenítési listát rajzolja.
 - A kalibráció kizárólag a nyomtatási backendben alkalmazott transzformáció, kulcsa:

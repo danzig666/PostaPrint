@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -121,8 +121,8 @@ public partial class TemplateEditorPage : UserControl, IPage, IUnsavedChanges
         ShowProperties();
         StatusText.Text = t.BuiltIn ? "Beépített sablon: a módosítások mentéskor saját másolatba kerülnek." : $"Saját sablon ({App.Services.Templates.DirectoryOf(t)})";
         var formId = string.IsNullOrEmpty(t.BasedOn) ? t.Id : t.BasedOn;
-        if (OfficialForm.All.FirstOrDefault(f => f.TemplateId == formId) is { } form && !File.Exists(form.LocalPath(OfficialFormsUi.Directory)))
-            StatusText.Text += $"   •   A {form.Number} hivatalos nyomtatvány nincs letöltve, ezért a háttér nem látszik (Postai nyomtatványok → Letöltés).";
+        if (OfficialForm.All.FirstOrDefault(f => f.TemplateId == formId) is { } form && form.ResolvePath(OfficialFormsUi.Directory) == null)
+            StatusText.Text += $"   •   A {form.Number} hivatalos nyomtatvány nincs letöltve, ezért a háttér nem látszik (Postai nyomtatványok → Frissítés a posta.hu-ról).";
     }
 
     private string Dir => _t == null ? App.Services.Templates.Root : _t.BuiltIn ? App.Services.Templates.Root : Path.Combine(App.Services.Templates.Root, _t.Id);
@@ -141,6 +141,7 @@ public partial class TemplateEditorPage : UserControl, IPage, IUnsavedChanges
             Layers = RenderLayers.Preview | RenderLayers.NonPrintable,
             TemplateDirectory = Dir,
             OfficialFormsDirectory = App.Services.Paths.OfficialFormsDirectory,
+            BuiltInFormsDirectory = OfficialForm.BuiltInDirectory,
         };
         var page = LayoutEngine.Default.LayoutPage(_t, Page, data, options);
         // Feltételhez kötött (rejtett) elemek is kijelölhetők legyenek: határuk hozzáadása.

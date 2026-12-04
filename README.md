@@ -25,8 +25,9 @@ tömeges levelezés · küldeménynapló · sablonszerkesztő · nyomtatókalibr
 
 > [!IMPORTANT]
 > **Független, nem hivatalos program.** Nem áll kapcsolatban a Magyar Posta Zrt.-vel vagy a Xerox
-> Corporationnel, és azok nem támogatják. A hivatalos nyomtatványokat a program nem tartalmazza –
-> a felhasználó tölti le őket a posta.hu-ról. A program valódi nyomtatón még nem lett kipróbálva:
+> Corporationnel, és azok nem támogatják. A hivatalos nyomtatványok (3000220, 3000400) a Magyar Posta
+> tulajdonai: a build a posta.hu-ról tölti le és a programba építi őket, a forrástároló nem tartalmazza őket.
+> A program valódi nyomtatón még nem lett kipróbálva:
 > éles használat előtt végezze el a [hardvertesztet](docs/Hardverteszt-ellenorzolista.md) és a kalibrációt.
 
 <p align="center">
@@ -60,8 +61,8 @@ tömeges levelezés · küldeménynapló · sablonszerkesztő · nyomtatókalibr
   „Helyes címzés” (4.0) útmutatója szerinti zónákkal (feladó 40 mm, bérmentesítés 74 mm, kódolósáv és
   oldalsáv 15 mm, címtartomány 5 mm csendes zónával, legalább 10 pt Arial). Ablakos borítékhoz A4 címirat.
 - **Etikettek és etikettív** – sor/oszlop, méretek, közök, margók, kezdőpozíció a részben használt ívhez.
-- **Élő előnézet a valódi nyomtatvánnyal** – a kitöltött adatok a letöltött hivatalos nyomtatványon
-  (a program első indításkor felajánlja a letöltést); ugyanazt a mm-alapú geometriát rajzolja, mint a PDF-export és a nyomtatás:
+- **Élő előnézet a valódi nyomtatvánnyal** – a kitöltött adatok a programba épített hivatalos
+  nyomtatványon (feladóvevény elő- és hátoldal, CN 07); ugyanazt a mm-alapú geometriát rajzolja, mint a PDF-export és a nyomtatás:
   nagyítás, 1:1 valós méret (képernyő-kalibrációval), vonalzó, rács, postai zónák, háttér, nyomtatható terület.
 - **PDF-export** – teljes nyomtatvány vagy csak adatok; vegyes oldalméretek egy fájlban; testreszabható
   fájlnévsablon (pl. `2026-12-04_KoszeghyArt_Mintavaros_Onkormanyzat_Boritek_C5.pdf`) és almappák.
@@ -129,8 +130,8 @@ A telepítő kapcsolói:
 ## Első lépések
 
 1. **Feladók** – töltse ki a profilt (levelezési cím, e-mail, logó).
-2. **Postai nyomtatványok** – töltse le a 3000220 és 3000400 PDF-et a posta.hu-ról (a program ellenőrzi a
-   geometriát).
+2. **Postai nyomtatványok** – a 3000220 és 3000400 nyomtatvány a programba van építve; itt ellenőrizheti
+   őket, és szükség esetén frissítheti a posta.hu-ról (a saját letöltött példány elsőbbséget kap).
 3. **Nyomtatók és kalibráció** – hozzon létre nyomtatási profilokat és rendelje őket a dokumentumokhoz.
    Amíg ez nincs meg, minden a **szimulált nyomtatóra** (PDF/XPS fájlba) megy.
 4. **Kalibrációs varázsló** – minden használt tálcára és papírméretre.
@@ -150,7 +151,9 @@ cd PostaPrint
 ```
 
 A `build.ps1` megkeresi a .NET 10 SDK-t (PATH, `%USERPROFILE%\.dotnet`, Program Files), lefordítja a
-megoldást, futtatja a teszteket, majd az `artifacts\` mappába (minden futáskor újra létrehozva) elkészíti
+megoldást (közben a hivatalos nyomtatványokat a posta.hu-ról a git-ignorált `forms-cache\` mappába tölti
+le; internet nélkül figyelmeztetéssel folytatja, ilyenkor a program futás közben tölti le őket), futtatja a
+teszteket, majd az `artifacts\` mappába (minden futáskor újra létrehozva) elkészíti
 a hordozható ZIP-et és a telepítőt. Paraméterek: `-SkipTests`, `-Configuration Release|Debug`,
 `-Runtime win-x64`.
 
@@ -224,8 +227,8 @@ döntések forrásai: [docs/forrasok-es-meresek.md](docs/forrasok-es-meresek.md)
 ## Ismert korlátok
 
 - Valódi nyomtatón nem lett kipróbálva; a Xerox nyomtató sorával csak a nyomtatási jegy validálása történt meg.
-- Nem generál küldeményazonosítót, nem automatizálja az ePostakönyvet, és nem tartalmazza a Posta
-  nyomtatványait.
+- Nem generál küldeményazonosítót és nem automatizálja az ePostakönyvet. A beépített nyomtatványok a
+  build idején érvényes változatok; a Posta későbbi módosításait a „Frissítés a posta.hu-ról” gombbal lehet átvenni.
 - Perspektíva-korrekció és többfelhasználós (kliens–szerver) mód nincs.
 
 Teljes lista: [docs/Nem-ellenorzott-funkciok.md](docs/Nem-ellenorzott-funkciok.md).
@@ -255,7 +258,8 @@ Ez független, nem hivatalos program; nem áll kapcsolatban a Magyar Posta Zrt.-
 Corporationnel, és azok nem támogatják. A „Magyar Posta”, „ePostakönyv”, „Xerox” és „VersaLink” a
 tulajdonosaik védjegyei, a program csak a kompatibilitás leírására használja őket. A hivatalos
 nyomtatványok, a „Helyes címzés” útmutató és az EFJ-specifikáció a Magyar Posta Zrt. szellemi tulajdona,
-és nem részei ennek a tárolónak. A programot mindenféle garancia nélkül adjuk közre: a nyomatokat és a
+és nem részei ennek a forrástárolónak; a két nyomtatványt a build a Posta nyilvános oldaláról tölti le, és
+változatlanul, a kitöltés hátteréül szállítja a programmal. Az MIT licenc ezekre nem vonatkozik. A programot mindenféle garancia nélkül adjuk közre: a nyomatokat és a
 postai feltételeket használat előtt ellenőrizni kell.
 
 ---
@@ -270,7 +274,8 @@ printer profiles (with a Xerox VersaLink C7125 preset) and a printer calibration
 PDF export and printing share one millimetre-based layout. The UI is Hungarian.
 
 It is an independent project, not affiliated with or endorsed by Magyar Posta Zrt. or Xerox. The official
-forms are not included; users download them from posta.hu. It has not yet been tested on physical
+forms (Magyar Posta's property, not covered by the MIT license) are not stored in this repository; the build
+downloads them unchanged from posta.hu and ships them with the app as the background for filling. It has not yet been tested on physical
 printers. Licensed under [MIT](LICENSE). Download from
 [Releases](https://github.com/danzig666/PostaPrint/releases/latest), or build with `.\build.ps1`
 (requires the .NET 10 SDK).

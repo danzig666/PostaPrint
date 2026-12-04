@@ -6,3 +6,4 @@ dist/
 artifacts/
 src/PostaPrint.Setup/payload/
 TestResults/
+forms-cache/

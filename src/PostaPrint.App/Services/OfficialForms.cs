@@ -17,6 +17,19 @@ public sealed record OfficialForm(string Number, string Title, string FileName, 
 
     public string LocalPath(string formsDirectory) => Path.Combine(formsDirectory, FileName);
 
+    /// <summary>A programmal szállított nyomtatványok mappája (a build a posta.hu-ról tölti le).</summary>
+    public static string BuiltInDirectory => Path.Combine(AppContext.BaseDirectory, "BeepitettNyomtatvanyok");
+
+    public string BuiltInPath => Path.Combine(BuiltInDirectory, FileName);
+
+    /// <summary>A használt példány: a felhasználó által letöltött/importált, ennek hiányában a beépített; egyik sem: null.</summary>
+    public string? ResolvePath(string userFormsDirectory)
+    {
+        var user = LocalPath(userFormsDirectory);
+        if (File.Exists(user)) return user;
+        return File.Exists(BuiltInPath) ? BuiltInPath : null;
+    }
+
     /// <summary>A fájl ellenőrzése: oldalszám, oldalméret, vágott méret. Eltérésnél a sablon helyzete nem garantált.</summary>
     public List<string> Verify(string path)
     {

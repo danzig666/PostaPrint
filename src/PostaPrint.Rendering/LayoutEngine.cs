@@ -13,6 +13,8 @@ public sealed class LayoutOptions
     public string TemplateDirectory { get; init; } = "";
     /// <summary>További könyvtár, ahol a letöltött hivatalos PDF-eket keressük.</summary>
     public string OfficialFormsDirectory { get; init; } = "";
+    /// <summary>A programmal szállított (beépített) nyomtatványok mappája – utolsó tartalék, ha nincs saját letöltött példány.</summary>
+    public string BuiltInFormsDirectory { get; init; } = "";
 }
 
 /// <summary>
@@ -80,7 +82,7 @@ public sealed class LayoutEngine(ITextMeasurer measurer)
     public static string? ResolveBackground(string file, LayoutOptions o)
     {
         if (Path.IsPathRooted(file)) return File.Exists(file) ? file : null;
-        foreach (var dir in new[] { o.TemplateDirectory, o.OfficialFormsDirectory })
+        foreach (var dir in new[] { o.TemplateDirectory, o.OfficialFormsDirectory, o.BuiltInFormsDirectory })
         {
             if (string.IsNullOrEmpty(dir)) continue;
             var p = Path.Combine(dir, file);

@@ -9,12 +9,12 @@ Internet- és felhőszolgáltatás nélkül működik; adatot nem küld külső 
 1. **Feladók** oldal: válassza ki a „KőszeghyArt Bt.” vagy „T 4 Terv Bt.” profilt, és töltse ki a
    levelezési címet, kapcsolattartót, e-mail-címet. A program nem talál ki adatot: ami üres, nem kerül
    a nyomtatványra. Logót is megadhat (PNG/JPEG/TIFF).
-2. **Postai nyomtatványok** oldal: töltse le a 3000220 (feladóvevény) és 3000400 (CN 07) PDF-et a
-   posta.hu-ról (gomb), vagy importálja őket fájlból. A program ellenőrzi az oldalszámot és a méretet.
-   A program első indításkor fel is ajánlja a letöltést. Letöltés után az előnézet mindenhol a valódi
-   nyomtatványt mutatja a kitöltött adatok alatt (a feladóvevénynél az elő- és a hátoldalt is).
-   A hivatalos PDF nélkül is dolgozhat: ekkor az előnézet csak a kitöltött adatokat mutatja (fölötte
-   figyelmeztető sáv „Letöltés most” gombbal), és csak az adatok nyomtathatók előnyomott nyomtatványra.
+2. **Postai nyomtatványok** oldal: a 3000220 (feladóvevény) és a 3000400 (CN 07) nyomtatvány a programba
+   van építve, ezért az előnézet mindenhol a valódi nyomtatványt mutatja a kitöltött adatok alatt (a
+   feladóvevénynél az elő- és a hátoldalt is). Itt ellenőrizheti a geometriát, és ha a Posta új változatot
+   ad ki, a „Frissítés a posta.hu-ról” gombbal (vagy fájlból importálva) átveheti – a saját példány
+   elsőbbséget kap a beépítettel szemben. Ha egyik példány sem érhető el (pl. internet nélkül fordított
+   program), az előnézet fölött figyelmeztető sáv jelenik meg „Letöltés most” gombbal.
    Borítékhoz, címirathoz és etikettekhez nincs hivatalos nyomtatvány: ezeknél üres lap látszik a postai zónákkal.
 3. **Nyomtatók és kalibráció** oldal: hozzon létre nyomtatási profilokat (a Xerox VersaLink C7125-höz
    előbeállítás van), és rendelje őket a dokumentumokhoz. Amíg ezt nem teszi meg, minden nyomtatás a

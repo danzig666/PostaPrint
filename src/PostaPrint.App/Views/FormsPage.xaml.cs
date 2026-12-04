@@ -29,11 +29,14 @@ public partial class FormsPage : UserControl, IPage
     {
         FormsList.ItemsSource = OfficialForm.All.Select(f =>
         {
-            var path = f.LocalPath(Dir);
-            if (!File.Exists(path))
-                return new FormRow(f, "Nincs letöltve. Nélküle csak az adatok nyomtathatók (előnyomott nyomtatványra); a teljes nyomtatványhoz töltse le vagy importálja.", false);
+            var path = f.ResolvePath(Dir);
+            if (path == null)
+                return new FormRow(f, "Nem érhető el (a programba épített példány is hiányzik). Töltse le vagy importálja; nélküle csak az adatok nyomtathatók előnyomott nyomtatványra.", false);
             var problems = f.Verify(path);
-            var info = $"Helyi példány: {File.GetLastWriteTime(path):yyyy.MM.dd}, {new FileInfo(path).Length / 1024} kB.";
+            var which = path == f.BuiltInPath
+                ? "Beépített példány (a programmal szállítva)"
+                : "Saját letöltött/importált példány (elsőbbséget élvez a beépítettel szemben)";
+            var info = $"{which}: {File.GetLastWriteTime(path):yyyy.MM.dd}, {new FileInfo(path).Length / 1024} kB.";
             return problems.Count == 0
                 ? new FormRow(f, info + " A geometria megfelel a sablonnak.", true)
                 : new FormRow(f, info + " Eltérés: " + string.Join(" ", problems) + " A sablon helyzetét ellenőrizni kell (Sablonszerkesztő).", false);
@@ -90,7 +93,7 @@ public partial class FormsPage : UserControl, IPage
     private void BlankPdf_Click(object sender, RoutedEventArgs e)
     {
         var f = FormOf(sender);
-        if (!File.Exists(f.LocalPath(Dir))) { MessageBox.Show(Window.GetWindow(this), "Előbb töltse le vagy importálja a nyomtatványt."); return; }
+        if (f.ResolvePath(Dir) == null) { MessageBox.Show(Window.GetWindow(this), "Előbb töltse le vagy importálja a nyomtatványt."); return; }
         var dlg = new SaveFileDialog { Filter = "PDF (*.pdf)|*.pdf", FileName = $"{f.Number}_ures_{f.ExpectedTrim?.Width ?? 165:0}mm.pdf" };
         if (dlg.ShowDialog(Window.GetWindow(this)) != true) return;
         var t = App.Services.Templates.Resolve(f.TemplateId);

@@ -75,6 +75,7 @@ public sealed class DocumentService(AppServices app)
         IncludeBackSides = backSides,
         TemplateDirectory = app.Templates.DirectoryOf(t),
         OfficialFormsDirectory = app.Paths.OfficialFormsDirectory,
+        BuiltInFormsDirectory = OfficialForm.BuiltInDirectory,
     };
 
     /// <summary>A küldeményhez szükséges dokumentumtípusok nyomtatási sorrendben.</summary>

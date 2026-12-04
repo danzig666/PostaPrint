@@ -13,7 +13,7 @@ public static class OfficialFormsUi
     public static string Directory => App.Services.Paths.OfficialFormsDirectory;
 
     public static IReadOnlyList<OfficialForm> Missing() =>
-        OfficialForm.All.Where(f => !File.Exists(f.LocalPath(Directory))).ToList();
+        OfficialForm.All.Where(f => f.ResolvePath(Directory) == null).ToList();
 
     /// <summary>A dokumentumtípushoz tartozó hivatalos nyomtatvány (ha van ilyen).</summary>
     public static OfficialForm? FormFor(DocumentKind kind) => kind switch
@@ -23,7 +23,7 @@ public static class OfficialFormsUi
         _ => null,
     };
 
-    public static bool IsMissing(DocumentKind kind) => FormFor(kind) is { } f && !File.Exists(f.LocalPath(Directory));
+    public static bool IsMissing(DocumentKind kind) => FormFor(kind) is { } f && f.ResolvePath(Directory) == null;
 
     /// <summary>Az összes hiányzó nyomtatvány letöltése a posta.hu dokumentált URL-jeiről. Visszaadja, sikerült-e mind.</summary>
     public static async Task<bool> DownloadMissingAsync(Window? owner)

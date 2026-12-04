@@ -21,7 +21,7 @@
                                         <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                         <TextBlock Style="{StaticResource Hint}" Text="{Binding Form.Url}"/>
                                         <WrapPanel Margin="0,6,0,0">
-                                            <Button Content="Letöltés (posta.hu)" Tag="{Binding}" Click="Download_Click"/>
+                                            <Button Content="Frissítés a posta.hu-ról" Tag="{Binding}" Click="Download_Click" ToolTip="A legfrissebb példány letöltése; ez elsőbbséget kap a programba épített példánnyal szemben"/>
                                             <Button Content="Importálás fájlból…" Tag="{Binding}" Click="Import_Click"/>
                                             <Button Content="Előnézet" Tag="{Binding}" Click="Preview_Click"/>
                                             <Button Content="Üres nyomtatvány PDF…" Tag="{Binding}" Click="BlankPdf_Click"/>

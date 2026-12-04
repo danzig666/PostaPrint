@@ -14,7 +14,8 @@ public class RenderingTests
     /// A hivatalos PDF-ek nincsenek a tárolóban (a Posta tulajdona). Ha a POSTAPRINT_FORMS_DIR
     /// környezeti változó egy letöltött példányokat tartalmazó mappára mutat, a háttér-tesztek is lefutnak.
     /// </summary>
-    private static string FormsDir => Environment.GetEnvironmentVariable("POSTAPRINT_FORMS_DIR") ?? "";
+    private static string FormsDir => Environment.GetEnvironmentVariable("POSTAPRINT_FORMS_DIR") is { Length: > 0 } d
+        ? d : Path.Combine(AppContext.BaseDirectory, "BeepitettNyomtatvanyok");
 
     private static readonly LayoutEngine Engine = LayoutEngine.Default;
 
@@ -303,7 +304,7 @@ public class VisualDump
         var dir = Environment.GetEnvironmentVariable("POSTAPRINT_DUMP_DIR");
         if (string.IsNullOrEmpty(dir)) return;
         Directory.CreateDirectory(dir);
-        var forms = Environment.GetEnvironmentVariable("POSTAPRINT_FORMS_DIR") ?? "";
+        var forms = Environment.GetEnvironmentVariable("POSTAPRINT_FORMS_DIR") is { Length: > 0 } fd ? fd : Path.Combine(AppContext.BaseDirectory, "BeepitettNyomtatvanyok");
         var s = Samples.Shipment(ShipmentKind.RegisteredReturnReceipt, ServiceRules.ServicesFor(ShipmentKind.RegisteredReturnReceipt));
         s.TrackingNumber = Samples.DomesticId("RL", "000000123");
         s.FileNumber = "IKT-2026/123";
@@ -421,5 +422,22 @@ public class PrintTicketXmlTests
         var bin = options.Single(o => o.EndsWith(":BypassAsManual", StringComparison.Ordinal));
         Assert.Equal("urn:pelda:ipp", Ns(media));
         Assert.Equal("urn:pelda:xerox", Ns(bin));
+    }
+}
+
+/// <summary>A programmal szállított hivatalos nyomtatványok (a build tölti le a posta.hu-ról; internet nélkül kimarad).</summary>
+public class BuiltInFormsTests
+{
+    [Fact]
+    public void BuiltInFormsShipWithCorrectGeometry()
+    {
+        var dir = Path.Combine(AppContext.BaseDirectory, "BeepitettNyomtatvanyok");
+        if (!Directory.Exists(dir)) return; // offline build
+        foreach (var f in PostaPrint.App.Services.OfficialForm.All)
+        {
+            var path = Path.Combine(dir, f.FileName);
+            Assert.True(File.Exists(path), path);
+            Assert.Empty(f.Verify(path));
+        }
     }
 }
