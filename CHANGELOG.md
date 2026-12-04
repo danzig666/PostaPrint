@@ -1,5 +1,11 @@
 # Változásnapló
 
+## 1.0.3 – (fejlesztés alatt)
+
+- Nagy Windows-méretezésnél vagy kis felbontáson az ablakok nem lógnak le a képernyőről: a főablak, ha nem
+  fér el, teljes méretre nyílik; a többi ablak a monitor munkaterületére kerül, a címsor mindig látszik.
+  Kis ablakméretnél az Új küldemény előnézeti fülei és a Nyomtatók oldal gombjai új sorba törnek.
+
 ## 1.0.2 – 2026-12-04
 
 - Irányítószám beírásakor a település automatikusan kitöltődik (több település esetén legördülő listából

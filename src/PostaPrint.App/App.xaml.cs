@@ -53,6 +53,8 @@ public partial class App : Application
         // A dátumválasztó angol helyőrző szövege helyett magyar.
         EventManager.RegisterClassHandler(typeof(System.Windows.Controls.DatePicker), FrameworkElement.LoadedEvent, new RoutedEventHandler((sender, _) =>
             PostaPrint.App.Services.UiHelpers.LocalizeDatePicker((System.Windows.Controls.DatePicker)sender)));
+        // Nagy méretezésnél / kis felbontásnál az ablak se lógjon le a képernyőről.
+        PostaPrint.App.Services.WindowFit.Register();
         AppDomain.CurrentDomain.UnhandledException += (_, a) => Log($"Kezeletlen hiba: {a.ExceptionObject}");
         TaskScheduler.UnobservedTaskException += (_, a) => { Log($"Feladathiba: {a.Exception}"); a.SetObserved(); };
 
@@ -72,18 +74,25 @@ public partial class App : Application
             return;
         }
 
-        string? screenshot = null, page = null, theme = null, tab = null;
+        string? screenshot = null, page = null, theme = null, tab = null, size = null;
         for (var i = 0; i < e.Args.Length - 1; i++)
         {
             if (e.Args[i] == "--screenshot") screenshot = e.Args[i + 1];
             if (e.Args[i] == "--page") page = e.Args[i + 1];
             if (e.Args[i] == "--theme") theme = e.Args[i + 1];
             if (e.Args[i] == "--tab") tab = e.Args[i + 1];
+            if (e.Args[i] == "--size") size = e.Args[i + 1];
         }
 
         ApplyTheme(theme == "dark" ? AppTheme.Dark : theme == "light" ? AppTheme.Light : Services.Settings.Theme);
         var window = new MainWindow();
         MainWindow = window;
+        // --size SZxM (önellenőrzés): kis képernyő utánzása, a megadott (DIP) méretű ablakkal.
+        if (size?.Split('x') is [var sw, var sh] && double.TryParse(sw, out var w) && double.TryParse(sh, out var h))
+        {
+            window.MinWidth = Math.Min(window.MinWidth, w); window.MinHeight = Math.Min(window.MinHeight, h);
+            window.Width = w; window.Height = h;
+        }
         window.Show();
         if (page != null) window.Navigate(page);
         if (tab != null && (window.Content as FrameworkElement) != null) window.SelectPreviewTab(tab);

@@ -336,3 +336,41 @@ public class PostalAutoFillTests
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
     }
 }
+
+/// <summary>Kis képernyő / nagy méretezés: az ablak mindig a munkaterületre kerül.</summary>
+public class WindowFitTests
+{
+    private static readonly PostaPrint.App.Services.WindowFit.Box Work = new(0, 0, 1366, 728);
+
+    [Fact]
+    public void OversizedWindowIsShrunkAndTitleBarStaysVisible()
+    {
+        // 1500×920 DIP 125%-on, középre igazítva: a teteje negatív lenne.
+        var fit = PostaPrint.App.Services.WindowFit.Clamp(new(-254, -355, 1875, 1150), Work);
+        Assert.Equal(new PostaPrint.App.Services.WindowFit.Box(0, 0, 1366, 728), fit);
+        Assert.True(PostaPrint.App.Services.WindowFit.TooBig(new(-254, -355, 1875, 1150), Work));
+    }
+
+    [Fact]
+    public void WindowOffScreenIsMovedBackWithoutResizing()
+    {
+        var fit = PostaPrint.App.Services.WindowFit.Clamp(new(1000, 600, 800, 500), Work);
+        Assert.Equal(new PostaPrint.App.Services.WindowFit.Box(566, 228, 800, 500), fit);
+        Assert.False(PostaPrint.App.Services.WindowFit.TooBig(new(1000, 600, 800, 500), Work));
+    }
+
+    [Fact]
+    public void FittingWindowIsLeftAlone()
+    {
+        var b = new PostaPrint.App.Services.WindowFit.Box(100, 50, 900, 600);
+        Assert.Equal(b, PostaPrint.App.Services.WindowFit.Clamp(b, Work));
+    }
+
+    [Fact]
+    public void SecondMonitorWorkAreaWithNegativeOrigin()
+    {
+        var left = new PostaPrint.App.Services.WindowFit.Box(-1280, 0, 1280, 984);
+        var fit = PostaPrint.App.Services.WindowFit.Clamp(new(-1300, -40, 900, 600), left);
+        Assert.Equal(new PostaPrint.App.Services.WindowFit.Box(-1280, 0, 900, 600), fit);
+    }
+}

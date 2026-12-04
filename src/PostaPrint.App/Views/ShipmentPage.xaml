@@ -222,13 +222,13 @@
 
         <!-- Élő előnézet -->
         <DockPanel Grid.Column="2">
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,4,0,6">
+            <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,4,0,6">
                 <RadioButton x:Name="TabEnvelope" Content="Boríték" GroupName="tabs" IsChecked="True" Style="{StaticResource Tab}" Checked="Tab_Checked"/>
                 <RadioButton x:Name="TabReceipt" Content="Feladóvevény" GroupName="tabs" Style="{StaticResource Tab}" Checked="Tab_Checked"/>
                 <RadioButton x:Name="TabReturn" Content="Tértivevény" GroupName="tabs" Style="{StaticResource Tab}" Checked="Tab_Checked"/>
                 <RadioButton x:Name="TabLabel" Content="Etikett" GroupName="tabs" Style="{StaticResource Tab}" Checked="Tab_Checked"/>
                 <RadioButton x:Name="TabAll" Content="Összes" GroupName="tabs" Style="{StaticResource Tab}" Checked="Tab_Checked"/>
-            </StackPanel>
+            </WrapPanel>
             <Border DockPanel.Dock="Bottom" MaxHeight="150" Margin="0,6,0,0">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ItemsControl x:Name="IssuesList">
