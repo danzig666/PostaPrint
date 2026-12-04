@@ -135,7 +135,8 @@ public partial class BulkPage : UserControl, IPage
                 Status = ShipmentStatus.ReadyToPrint,
             };
             if (s.TrackingNumber.Length == 0 && AssignIds.IsChecked == true && ServiceRules.IsBooked(s.Kind))
-                s.TrackingNumber = App.Services.TrackingIds.NextUnused("") ?? "";
+                s.TrackingNumber = App.Services.TrackingIds.NextUnused(
+                    s.Kind is ShipmentKind.InternationalRegistered or ShipmentKind.InternationalReturnReceipt ? TrackingFormat.UpuS10 : TrackingFormat.Domestic16) ?? "";
             try
             {
                 App.Services.Shipments.Save(s);

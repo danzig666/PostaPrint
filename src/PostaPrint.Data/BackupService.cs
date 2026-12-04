@@ -45,6 +45,7 @@ public sealed class BackupService(AppPaths paths, Database db)
                 AddDirectory(zip, paths.TemplatesDirectory, "Sablonok");
                 AddDirectory(zip, paths.AssetsDirectory, "Kepek");
                 AddDirectory(zip, paths.OfficialFormsDirectory, "HivatalosNyomtatvanyok");
+                AddDirectory(zip, paths.ProofsDirectory, "KezbesitesiIgazolasok");
                 var info = zip.CreateEntry("mentes-info.txt");
                 using var w = new StreamWriter(info.Open());
                 w.WriteLine($"PostaPrint biztonsági mentés");
@@ -122,6 +123,7 @@ public sealed class BackupService(AppPaths paths, Database db)
             ReplaceDirectory(Path.Combine(tmp, "Sablonok"), paths.TemplatesDirectory);
             ReplaceDirectory(Path.Combine(tmp, "Kepek"), paths.AssetsDirectory);
             ReplaceDirectory(Path.Combine(tmp, "HivatalosNyomtatvanyok"), paths.OfficialFormsDirectory);
+            ReplaceDirectory(Path.Combine(tmp, "KezbesitesiIgazolasok"), paths.ProofsDirectory);
             db.Migrate();
             return safety;
         }

@@ -165,6 +165,12 @@ public static class EfjExporter
         public string ReturnReceiptMode { get; set; } = "";
     }
 
+    /// <summary>Hivatalos irat értesítő típusai az XSD (st_hiv_ertesito) szerint, pont nélküli alakban.</summary>
+    public static readonly IReadOnlyList<string> OfficialNoticeTypes = new[]
+    {
+        "A/1", "A/1/SK", "A/2", "A/3", "A/4", "A/5", "A/6", "A/7", "A/7/2", "A/8", "A/9", "A/10", "A/10/SK",
+    };
+
     public static readonly IReadOnlyDictionary<string, string> ReturnReceiptModes = new Dictionary<string, string>
     {
         ["1"] = "Papír tértivevény",
@@ -205,6 +211,8 @@ public static class EfjExporter
             if (!ServiceRules.IsBooked(s.Kind)) { p.Add(new(s.InternalId, "Csak nyilvántartott (ajánlott/hivatalos) küldemény kerülhet a jegyzékbe.")); continue; }
             if (s.WeightGrams > 99999) p.Add(new(s.InternalId, "A tömeg legfeljebb 5 számjegyű lehet."));
             if (s.Services.HasFlag(PostalServices.InsuredValue) && s.InsuredAmount is not > 0) p.Add(new(s.InternalId, "Értéknyilvánításhoz meg kell adni az összeget."));
+            if (s.Kind == ShipmentKind.OfficialDocument && s.OfficialNoticeType.Trim().Length > 0 && !OfficialNoticeTypes.Contains(s.OfficialNoticeType.Trim().TrimEnd('.')))
+                p.Add(new(s.InternalId, $"Ismeretlen hivatalos irat értesítő: {s.OfficialNoticeType}."));
             var id = TrackingNumbers.Normalize(s.TrackingNumber);
             if (!System.Text.RegularExpressions.Regex.IsMatch(id, "^[A-Z]{2}[0-9]{14}$"))
                 p.Add(new(s.InternalId, "Hiányzó vagy érvénytelen belföldi küldeményazonosító."));

@@ -343,3 +343,81 @@ public class LabelSheetTests
         Assert.Contains(spec.Validate(), i => i.Severity == Severity.Error);
     }
 }
+
+/// <summary>
+/// Valós nyomtatóillesztő ellenőrzése NYOMTATÁS NÉLKÜL: csak a PrintTicket validálása
+/// (MergeAndValidatePrintTicket). POSTAPRINT_TICKET_PRINTER = nyomtató neve, POSTAPRINT_TICKET_REPORT = jelentésfájl.
+/// </summary>
+public class PrintTicketValidation
+{
+    [Fact]
+    public void ValidateTicketsAgainstInstalledDriver()
+    {
+        var name = Environment.GetEnvironmentVariable("POSTAPRINT_TICKET_PRINTER");
+        var report = Environment.GetEnvironmentVariable("POSTAPRINT_TICKET_REPORT");
+        if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(report)) return;
+        var backend = new WindowsPrintBackend();
+        var caps = backend.GetCapabilities(name);
+        var bypass = caps.InputBins.FirstOrDefault(b => b.DisplayName.Contains("Bypass", StringComparison.OrdinalIgnoreCase) || b.DisplayName.Contains("Manual", StringComparison.OrdinalIgnoreCase));
+        using var q = WindowsPrintBackend.FindQueue(name) ?? throw new InvalidOperationException("Nincs ilyen nyomtató: " + name);
+        var lines = new List<string>
+        {
+            $"Nyomtató: {name}",
+            $"Papírforrások: {string.Join(", ", caps.InputBins.Select(b => $"{b.DisplayName} [{b.Key}]"))}",
+            $"Egyedi méret: {caps.SupportsCustomSize}; papírtípusok: {string.Join(", ", caps.MediaTypes)}",
+        };
+        var cases = new (string Title, PrintProfile Profile, PostaPrint.Core.Geometry.SizeMm Size)[]
+        {
+            ("Feladóvevény 165,13 × 119", XeroxVersaLinkC7125.PostingReceiptProfile(name), BuiltInTemplates.PostingReceipt().Size),
+            ("CN 07 153 × 105,8", XeroxVersaLinkC7125.Cn07Profile(name), BuiltInTemplates.Cn07().Size),
+            ("Boríték DL 220 × 110", XeroxVersaLinkC7125.EnvelopeProfile(name), EnvelopeSizes.Find("DL")!.Landscape),
+            ("Boríték C5 229 × 162", XeroxVersaLinkC7125.EnvelopeProfile(name), EnvelopeSizes.Find("C5")!.Landscape),
+            ("Boríték C6 162 × 114", XeroxVersaLinkC7125.EnvelopeProfile(name), EnvelopeSizes.Find("C6")!.Landscape),
+        };
+        foreach (var (title, profile, size) in cases)
+        {
+            if (bypass != null) { profile.InputBin = bypass.Key; profile.TrayDisplayName = bypass.DisplayName; }
+            var req = new PrintJobRequest { Profile = profile, LogicalSize = size };
+            var (ticket, warnings, accepted) = backend.BuildTicket(q, req);
+            lines.Add($"{title}: elfogadott méret {accepted?.ToString() ?? "?"}; {(warnings.Count == 0 ? "figyelmeztetés nélkül" : string.Join(" | ", warnings))}");
+            using var xs = ticket.GetXmlStream();
+            var tx = System.Xml.Linq.XDocument.Load(xs);
+            foreach (var el in tx.Descendants().Where(e => ((string?)e.Attribute("name"))?.Contains("PageMediaSize", StringComparison.Ordinal) == true && e.Name.LocalName is "Feature" or "ParameterInit"))
+                lines.Add("    " + el.ToString(System.Xml.Linq.SaveOptions.DisableFormatting));
+        }
+        File.WriteAllLines(report, lines);
+    }
+}
+
+public class PrintTicketXmlTests
+{
+    private static string Xml(System.Printing.PrintTicket t)
+    {
+        using var ms = t.GetXmlStream();
+        return new StreamReader(ms).ReadToEnd();
+    }
+
+    [Fact]
+    public void CustomMediaSizeUsesParametersInMicrons()
+    {
+        var t = WindowsPrintBackend.WithCustomMediaSize(new System.Printing.PrintTicket(), new PostaPrint.Core.Geometry.SizeMm(165.13, 119));
+        var x = Xml(t);
+        Assert.Contains("psk:CustomMediaSize", x);
+        Assert.Contains(">165130<", x);
+        Assert.Contains(">119000<", x);
+    }
+
+    [Fact]
+    public void DeviceSpecificOptionsGetDistinctNamespacePrefixes()
+    {
+        var t = WindowsPrintBackend.WithFeatureOption(new System.Printing.PrintTicket(), "psk:PageMediaType", "{urn:pelda:ipp}EnvelopeMedia");
+        t = WindowsPrintBackend.WithInputBin(t, "{urn:pelda:xerox}BypassAsManual");
+        var doc = System.Xml.Linq.XDocument.Parse(Xml(t));
+        var options = doc.Descendants().Where(e => e.Name.LocalName == "Option").Select(o => (string)o.Attribute("name")!).ToList();
+        string Ns(string qname) => doc.Root!.GetNamespaceOfPrefix(qname.Split(':')[0])!.NamespaceName;
+        var media = options.Single(o => o.EndsWith(":EnvelopeMedia", StringComparison.Ordinal));
+        var bin = options.Single(o => o.EndsWith(":BypassAsManual", StringComparison.Ordinal));
+        Assert.Equal("urn:pelda:ipp", Ns(media));
+        Assert.Equal("urn:pelda:xerox", Ns(bin));
+    }
+}

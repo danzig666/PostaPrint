@@ -194,6 +194,42 @@ public class EfjTests
         Assert.Equal("K_AJN,K_TEV", tetel["kulonszolgok"]!.InnerText);
     }
 
+    private static List<Shipment> MixedItems()
+    {
+        var list = Items();
+        var official = Samples.Shipment(ShipmentKind.OfficialDocument, ServiceRules.ServicesFor(ShipmentKind.OfficialDocument));
+        official.InternalId = "PP-2026-000002";
+        official.TrackingNumber = Samples.DomesticId("RL", "000000778");
+        official.WeightGrams = 20;
+        official.OfficialNoticeType = "A/1";
+        list.Add(official);
+        var insured = Samples.Shipment(ShipmentKind.Registered, ServiceRules.ServicesFor(ShipmentKind.Registered, PostalServices.InsuredValue | PostalServices.PersonalDelivery));
+        insured.InternalId = "PP-2026-000003";
+        insured.TrackingNumber = Samples.DomesticId("RL", "000000779");
+        insured.WeightGrams = 120;
+        insured.InsuredAmount = 50000;
+        insured.Recipient.Address = new PostalAddress { PostalCode = "1234", City = "Mintaváros", PoBox = "12" };
+        list.Add(insured);
+        return list;
+    }
+
+    [Fact]
+    public void MixedItemsHaveServiceCodesAndOptionalElements()
+    {
+        using var tmp = new TempDir();
+        var path = tmp.File("efj.xml");
+        EfjExporter.Export(path, Header(), MixedItems());
+        var doc = new XmlDocument();
+        doc.Load(path);
+        var items = doc.SelectNodes("//nyilvantartott_tetel")!.Cast<XmlNode>().ToList();
+        Assert.Equal(3, items.Count);
+        Assert.Equal("A_15_HIV", items[1]["alapszolg"]!.InnerText);
+        Assert.Equal("A/1", items[1]["hiv_ertesito"]!.InnerText);
+        Assert.Equal("K_AJN,K_SKZ,K_ENY", items[2]["kulonszolgok"]!.InnerText);
+        Assert.Equal("50000", items[2]["eny_osszeg"]!.InnerText);
+        Assert.Equal("12", items[2]["cimzett_postafiok"]!.InnerText);
+    }
+
     /// <summary>Az XSD a Posta tulajdona, nincs a tárolóban: a POSTAPRINT_EFJ_XSD változóval adható meg.</summary>
     [Fact]
     public void ExportValidatesAgainstOfficialXsdWhenAvailable()
@@ -202,7 +238,7 @@ public class EfjTests
         if (string.IsNullOrEmpty(xsd) || !File.Exists(xsd)) return;
         using var tmp = new TempDir();
         var path = tmp.File("efj.xml");
-        EfjExporter.Export(path, Header(), Items());
+        EfjExporter.Export(path, Header(), MixedItems());
         var settings = new XmlReaderSettings { ValidationType = ValidationType.Schema, DtdProcessing = DtdProcessing.Ignore };
         settings.Schemas.XmlResolver = new XmlUrlResolver();
         settings.Schemas.Add(null, xsd);

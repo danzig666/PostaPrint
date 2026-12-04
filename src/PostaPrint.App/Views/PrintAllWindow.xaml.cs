@@ -115,6 +115,10 @@ public partial class PrintAllWindow : Window
         var cal = s.CalibrationOverride ?? App.Services.Documents.CalibrationFor(p, s.Document.Template);
         if (!cal.IsNeutral)
             issues.Add(new ValidationIssue(Severity.Info, $"Kalibráció alkalmazva: X {cal.OffsetXMm:+0.0;-0.0} mm, Y {cal.OffsetYMm:+0.0;-0.0} mm, méretarány {cal.ScaleX:0.000}/{cal.ScaleY:0.000}, forgatás {cal.RotationDeg:0.00}°."));
+        if (s.PrintBackground && s.Document.Rendered.Pages.Any(pg => pg.IsBackSide))
+            issues.Add(new ValidationIssue(Severity.Info, p.Duplex
+                ? "A nyomtatvány hátoldala a lap másik oldalára kerül (kétoldalas nyomtatás)."
+                : "A nyomtatvány hátoldala külön lapként nyomtatódik: a hátoldalt a kinyomtatott előlap hátára kell nyomtatni (fordítsa meg a lapot), vagy válasszon kétoldalas profilt."));
         if (p.PrinterName == SimulatedPrintBackend.PrinterName)
             issues.Add(new ValidationIssue(Severity.Info, "Szimulált nyomtató: a feladat XPS- és PDF-fájlba kerül, papírra nem. Valódi nyomtatót a Nyomtatók oldalon rendelhet a dokumentumhoz."));
         WarningsList.ItemsSource = IssueLine.From(issues).ToList();

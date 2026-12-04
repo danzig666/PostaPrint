@@ -18,6 +18,7 @@ internal static class Program
     public const string ExeName = "PostaPrint.exe";
     public const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\PostaPrint";
     public static string Version => Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0";
+    public const string ManifestName = "telepitett-fajlok.txt";
     public static string DefaultDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", AppName);
 
     [STAThread]
@@ -58,18 +59,29 @@ internal static class Program
     {
         using var payload = Payload() ?? throw new InvalidOperationException("A telepítőcsomag nem tartalmazza a programot (payload.zip hiányzik). Használja a build.ps1 szkriptet.");
         if (IsRunning()) throw new InvalidOperationException("A PostaPrint fut. Zárja be, majd indítsa újra a telepítést.");
-        Directory.CreateDirectory(dir);
         var full = Path.GetFullPath(dir);
+        // Csak üres mappába vagy korábbi telepítés fölé telepítünk: idegen vagy hordozható mappát nem írunk felül
+        // (az eltávolítás így sem törölhet a programhoz nem tartozó fájlt).
+        if (Directory.Exists(full) && Directory.EnumerateFileSystemEntries(full).Any())
+        {
+            if (File.Exists(Path.Combine(full, "portable.json")) || Directory.Exists(Path.Combine(full, "Adatok")))
+                throw new InvalidOperationException($"A mappa hordozható PostaPrint-példányt tartalmaz, ide nem telepíthető:\n{full}");
+            if (!File.Exists(Path.Combine(full, ManifestName)))
+                throw new InvalidOperationException($"A mappa nem üres, és nem korábbi PostaPrint-telepítés. Válasszon üres mappát:\n{full}");
+        }
+        Directory.CreateDirectory(full);
+        var written = new List<string>();
         using (var zip = new ZipArchive(payload, ZipArchiveMode.Read))
         {
             var n = 0;
             foreach (var e in zip.Entries)
             {
                 var target = Path.GetFullPath(Path.Combine(full, e.FullName));
-                if (!target.StartsWith(full, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Érvénytelen útvonal a csomagban.");
+                if (!target.StartsWith(full + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Érvénytelen útvonal a csomagban.");
                 if (e.FullName.EndsWith('/')) { Directory.CreateDirectory(target); continue; }
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 e.ExtractToFile(target, overwrite: true);
+                written.Add(Path.GetRelativePath(full, target));
                 progress?.Report(++n * 100 / Math.Max(1, zip.Entries.Count));
             }
         }
@@ -77,6 +89,11 @@ internal static class Program
         var self = Environment.ProcessPath!;
         var uninstaller = Path.Combine(full, "PostaPrint-Setup.exe");
         if (!string.Equals(Path.GetFullPath(self), uninstaller, StringComparison.OrdinalIgnoreCase)) File.Copy(self, uninstaller, true);
+        written.Add(Path.GetFileName(uninstaller));
+        // A korábbi telepítés listájával összefésülve: az eltávolítás csak ezeket törli.
+        var manifest = Path.Combine(full, ManifestName);
+        var previous = File.Exists(manifest) ? File.ReadAllLines(manifest) : Array.Empty<string>();
+        File.WriteAllLines(manifest, previous.Concat(written).Where(l => l.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase));
 
         var exe = Path.Combine(full, ExeName);
         if (startMenu) CreateShortcut(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), $"{AppName}.lnk"), exe, full);
@@ -140,10 +157,23 @@ internal static class Program
             var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), AppName);
             try { Directory.Delete(data, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
-        // A futó eltávolító a saját mappáját nem törölheti: rövid késleltetés után egy cmd törli.
-        if (Directory.Exists(dir) && File.Exists(Path.Combine(dir, ExeName)))
+        // Csak a telepítő által írt fájlok törlődnek (telepitett-fajlok.txt), majd az üres mappák.
+        var full = Path.GetFullPath(dir);
+        var manifest = Path.Combine(full, ManifestName);
+        var self = Path.GetFullPath(Environment.ProcessPath!);
+        if (File.Exists(manifest))
         {
-            Process.Start(new ProcessStartInfo("cmd.exe", $"/c ping 127.0.0.1 -n 3 > nul & rmdir /s /q \"{dir}\"")
+            foreach (var rel in File.ReadAllLines(manifest).Where(l => l.Length > 0))
+            {
+                var f = Path.GetFullPath(Path.Combine(full, rel));
+                if (!f.StartsWith(full + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) || string.Equals(f, self, StringComparison.OrdinalIgnoreCase)) continue;
+                try { if (File.Exists(f)) File.Delete(f); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            }
+            foreach (var d in Directory.EnumerateDirectories(full, "*", SearchOption.AllDirectories).OrderByDescending(d => d.Length))
+                try { if (!Directory.EnumerateFileSystemEntries(d).Any()) Directory.Delete(d); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            File.Delete(manifest);
+            // A futó eltávolító önmagát nem törölheti: rövid késleltetés után egy cmd törli, majd a mappát, ha üres.
+            Process.Start(new ProcessStartInfo("cmd.exe", $"/c ping 127.0.0.1 -n 3 > nul & del /q \"{self}\" & rmdir \"{full}\"")
             {
                 CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden,
             });

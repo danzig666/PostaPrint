@@ -128,6 +128,21 @@ public sealed class DocumentService(AppServices app)
         return string.IsNullOrEmpty(sub) ? root : Path.Combine(root, sub);
     }
 
+    /// <summary>
+    /// A legutóbbi mentési hely megjegyzése: ha a választott mappa az automatikus alkönyvtárban végződik
+    /// (feladó/projekt/év-hónap), annak gyökerét jegyzi meg, hogy a következő export ne ágyazódjon egymásba.
+    /// </summary>
+    public string RootForRemember(string chosenDirectory, Shipment? s)
+    {
+        var dir = Path.TrimEndingDirectorySeparator(Path.GetFullPath(chosenDirectory));
+        if (s == null) return dir;
+        var sub = FileNameTemplate.SubFolder(app.Settings.SubfolderBySender, app.Settings.SubfolderByProject, app.Settings.SubfolderByDate,
+            s.Sender.Name, s.ProjectName, DateTime.Today);
+        if (string.IsNullOrEmpty(sub)) return dir;
+        var suffix = Path.DirectorySeparatorChar + sub.Replace('/', Path.DirectorySeparatorChar).Trim(Path.DirectorySeparatorChar);
+        return dir.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) ? dir[..^suffix.Length] : dir;
+    }
+
     /// <summary>PDF a megadott dokumentumokból (vegyes oldalméretekkel). Oldalméret = dokumentumméret.</summary>
     public void SavePdf(IEnumerable<(PreparedDocument Doc, RenderLayers Layers)> docs, string path, string title)
     {
@@ -192,7 +207,10 @@ public sealed class DocumentService(AppServices app)
             Calibration = CalibrationFor(profile, doc.Template),
             PrintBackground = printBackground,
         };
-        foreach (var p in doc.Rendered.Pages) req.Pages.Add(new PrintJobPage { Page = p, Layers = layers });
+        // A hátlap (a hivatalos nyomtatvány tájékoztató oldala) csak teljes nyomtatványnál kerül a papírra:
+        // kétoldalas profilnál a lap hátoldalára, egyébként külön lapként.
+        foreach (var p in doc.Rendered.Pages.Where(p => printBackground || !p.IsBackSide))
+            req.Pages.Add(new PrintJobPage { Page = p, Layers = layers });
         return req;
     }
 

@@ -49,11 +49,13 @@ dotnet run --project src\PostaPrint.App -- --data C:\PostaPrintDemo
 Parancssori kapcsolók: `--data <mappa>` (külön adatkönyvtár), `--page <oldal>`, `--theme light|dark`,
 `--screenshot <fájl.png>` (önellenőrzés: képernyőkép, majd kilépés).
 
-Tesztek: 113 automatikus teszt (egységek, geometria, forgatás, kalibráció, ékezetek, tördelés,
+Tesztek: 118 automatikus teszt (egységek, geometria, forgatás, kalibráció, ékezetek, tördelés,
 borítékkorlátok, PDF-méretek, előnézet–nyomtatás egyezés, sablon-oda-vissza alakítás, migráció,
-CSV/XLSX import, ismétlődő azonosító, nyomtatási hiba, mentés/visszaállítás, felületi füstteszt minden
-oldallal). Opcionális környezeti változók: `POSTAPRINT_FORMS_DIR` (letöltött hivatalos PDF-ek
-mappája – háttér-tesztek), `POSTAPRINT_EFJ_XSD` (a Posta EFJ XSD-je – XML-validálás).
+CSV/XLSX import, ismétlődő azonosító, nyomtatási hiba, mentés/visszaállítás, nyomtatási jegy XML,
+felületi füstteszt minden oldallal és párbeszédablakkal, teljes nyomtatási folyamat a szimulált nyomtatón). Opcionális környezeti változók: `POSTAPRINT_FORMS_DIR` (letöltött hivatalos PDF-ek
+mappája – háttér-tesztek), `POSTAPRINT_EFJ_XSD` (a Posta EFJ XSD-je – XML-validálás),
+`POSTAPRINT_TICKET_PRINTER` + `POSTAPRINT_TICKET_REPORT` (valódi nyomtatóillesztő nyomtatási jegyének
+validálása, **nyomtatás nélkül**).
 
 ## Szerkezet
 

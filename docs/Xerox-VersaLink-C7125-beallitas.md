@@ -14,6 +14,29 @@ nyomtatón nem lettek kipróbálva** – a Hardverteszt-ellenőrzőlistával ell
 - A PostaPrint a papírméretet és a tálcát a Windows nyomtatási jegyben (PrintTicket) kéri. Ha az
   illesztő más méretet fogad el, a nyomtatási ablak figyelmeztet; a program nem helyettesít A4-gyel.
 
+### Illesztő-ellenőrzés (csak nyomtatási jegy validálása, nyomtatás nélkül) – 2026-12-04
+
+A fejlesztői gépen telepített „VersaLink C7125 Color MFP” sor (Microsoft IPP Class Driver) PrintTicket-
+validálásának eredménye. **Nyomtatási feladat nem lett elküldve**; ez csak azt mutatja, hogy az illesztő
+elfogadja-e a kért beállításokat.
+
+| Kérés (kézi adagoló, „Bypass As Manual”) | Elfogadott méret | Megjegyzés |
+|---|---|---|
+| Feladóvevény 165,13 × 119 mm | 165,1 × 119 mm | egyedi méret (psk:CustomMediaSize) |
+| CN 07 153 × 105,8 mm | 153 × 105,8 mm | egyedi méret |
+| DL boríték 220 × 110 mm | 110 × 220 mm (ISO DL, fekvő tájolással) | papírtípus: EnvelopeMedia |
+| C5 boríték 229 × 162 mm | 162 × 229 mm (ISO C5, fekvő tájolással) | papírtípus: EnvelopeMedia |
+| C6 boríték 162 × 114 mm | 162 × 114 mm | egyedi méret (a meghajtóban nincs ISO C6) |
+
+Tanulságok, amelyek a programba be vannak építve:
+
+- Az illesztő egyedi mérete 89–297 mm széles, 98–483 mm magas lehet (a kézikönyv kézi adagolós
+  minimuma 105 × 135 mm – a program a kézikönyv szerinti korlátra figyelmeztet).
+- A `PageScaling` beállítás ennél az illesztőnél az egyedi méretet alapértékre (89 × 98 mm) állítja vissza,
+  ezért a program nem küldi (a nyomat 100%-os méretaránya az XPS-oldal pontos méretéből adódik).
+- A tálca és a borítéktípus eszközspecifikus kulcs (`BypassAsManual`, `EnvelopeMedia`); a program a
+  meghajtó kínálatából választja ki, és figyelmeztet, ha az illesztő valamit nem fogad el.
+
 ## 2. Tálcák és korlátok (programba építve)
 
 | Tálca | Egyedi méret | Boríték | Kapacitás | Forrás |

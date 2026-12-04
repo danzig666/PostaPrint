@@ -502,6 +502,10 @@ public sealed class TrackingIdRepository(Database db)
     public string? NextUnused(string prefix) =>
         List(false, prefix).FirstOrDefault()?.Number;
 
+    /// <summary>A következő szabad azonosító a küldemény jellegének megfelelő formátumban (belföldi 16 jegyű / UPU S10).</summary>
+    public string? NextUnused(TrackingFormat format) =>
+        List(false).FirstOrDefault(x => x.Format == format.ToString())?.Number;
+
     public void MarkUsed(string number, long? shipmentId, string note = "")
     {
         using var c = db.Open();

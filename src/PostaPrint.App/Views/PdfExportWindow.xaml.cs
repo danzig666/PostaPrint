@@ -79,7 +79,7 @@ public partial class PdfExportWindow : Window
                 written.Add(docs.ExportShipmentPdf(_s, kinds, mode, path));
             }
             var settings = App.Services.Settings;
-            settings.LastPdfDirectory = Directory.GetParent(dir)?.FullName is { } parent && App.Services.Settings.SubfolderByDate ? parent : dir;
+            settings.LastPdfDirectory = docs.RootForRemember(dir, _s);
             settings.OpenPdfAfterExport = OpenAfter.IsChecked == true;
             App.Services.SaveSettings(settings);
             foreach (var w in written)

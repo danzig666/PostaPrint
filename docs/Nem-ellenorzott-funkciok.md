@@ -6,16 +6,21 @@ a program az eredeti specifikációhoz képest.
 ## Valós eszközön nem tesztelt
 
 - **Fizikai nyomtatás**: a fejlesztés során egyetlen lap sem lett nyomtatóra küldve. A Windows
-  nyomtatási útvonal (PrintQueue, PrintTicket, tálcaválasztás, egyedi méret) kódja elkészült és
-  lefordul, de csak a szimulált nyomtatón (XPS/PDF) futott. Lásd: Hardverteszt-ellenőrzőlista.
+  nyomtatási útvonal a szimulált nyomtatón (XPS/PDF) futott; a valódi Xerox-illesztővel csak a
+  nyomtatási jegy validálása történt meg (méret, tálca, papírtípus – lásd a Xerox-útmutatót).
+  A tényleges papírra kerülés és a pontosság ellenőrizetlen. Lásd: Hardverteszt-ellenőrzőlista.
+- **Hátoldal**: teljes nyomtatványnál (üres papírra) a feladóvevény hátoldala is nyomtatódik –
+  kétoldalas profilnál a lap másik oldalára, egyébként külön lapként. Kétoldalas nyomtatás egyedi
+  méretű lapon a Xeroxon nem lett kipróbálva.
 - **Xerox adagolási útmutató**: a kézikönyv alapján készült; a boríték fülének iránya a kézikönyvben
   csak ábrán szerepel.
 - **Kalibráció pontossága**: a számítás (eltolás, méretarány, forgatás, elforgatott adagolás
   átszámítása) egységtesztekkel ellenőrzött, a fizikai pontosság nem.
 - **Letöltés a posta.hu-ról**: az URL-ek a 2026. decemberi állapotot tükrözik; a fejlesztés során a
   fájlok letöltése és geometriája ellenőrizve lett, de a Posta bármikor módosíthatja őket.
-- **Telepítő**: a telepítő (PostaPrint-Setup.exe) elkészül, de a telepítés/eltávolítás folyamatát
-  tiszta Windows-on nem futtattuk végig.
+- **Telepítő**: a csendes telepítés, újratelepítés, idegen mappa elutasítása és az eltávolítás
+  (csak a telepített fájlok törlése) ideiglenes mappán ki lett próbálva; az interaktív varázsló és a
+  parancsikonok létrehozása tiszta Windows-on nem.
 
 ## Egyszerűsítések
 

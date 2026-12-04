@@ -32,12 +32,9 @@ public sealed class ShipmentViewModel : ObservableObject
 
     public static IReadOnlyList<string> StreetTypeList { get; } = StreetTypes.Common;
 
-    public static IReadOnlyList<Choice<string>> NoticeTypes { get; } = new[]
-    {
-        new Choice<string>("", "–"),
-        new Choice<string>("A/1", "A/1"), new Choice<string>("A/1/SK", "A/1/SK"), new Choice<string>("A/2", "A/2"),
-        new Choice<string>("A/3", "A/3"), new Choice<string>("B/1", "B/1"), new Choice<string>("B/2", "B/2"),
-    };
+    /// <summary>Hivatalos irat értesítő típusai (EFJ XSD 8.16, st_hiv_ertesito).</summary>
+    public static IReadOnlyList<Choice<string>> NoticeTypes { get; } = new[] { "" }.Concat(PostaPrint.Integrations.EfjExporter.OfficialNoticeTypes)
+        .Select(v => new Choice<string>(v, v.Length == 0 ? "–" : v)).ToList();
 
     public Shipment Shipment => _s;
     public bool IsDirty { get; set; }

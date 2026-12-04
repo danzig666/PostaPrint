@@ -82,6 +82,8 @@ $setupOut = Join-Path $artifacts "setup"
 if ($LASTEXITCODE -ne 0) { throw "A telepítő fordítása sikertelen." }
 Copy-Item (Join-Path $setupOut "PostaPrint-Setup.exe") (Join-Path $artifacts "PostaPrint-$version-Setup.exe")
 Remove-Item $payload -Force
+# Köztes mappák törlése: csak a ZIP és a telepítő marad.
+foreach ($d in @("publish", "portable", "setup")) { Remove-Item (Join-Path $artifacts $d) -Recurse -Force -ErrorAction SilentlyContinue }
 
 Write-Host ""
 Write-Host "Kész:"

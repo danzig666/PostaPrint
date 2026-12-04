@@ -263,7 +263,7 @@ public partial class SettingsPage : UserControl, IPage
 
     private void DeleteAll_Click(object sender, RoutedEventArgs e)
     {
-        var answer = InputBox.Ask(Window.GetWindow(this)!, "Minden adat (címjegyzék, küldemények, feladók, beállítások, sablonok) törlődik. Előtte automatikusan mentés készül.\n\nA megerősítéshez írja be: TÖRLÉS", "Minden adat törlése");
+        var answer = InputBox.Ask(Window.GetWindow(this)!, "Minden adat (címjegyzék, küldemények, feladók, beállítások, sablonok, kézbesítési igazolások) törlődik. Előtte automatikusan mentés készül.\n\nA megerősítéshez írja be: TÖRLÉS", "Minden adat törlése");
         if (answer?.Trim() != "TÖRLÉS") return;
         try
         {
@@ -273,7 +273,7 @@ public partial class SettingsPage : UserControl, IPage
                 foreach (var table in new[] { "addresses", "recipients", "shipments", "tracking_ids", "senders", "settings", "calibrations", "print_profiles", "import_profiles", "postal_codes", "print_log", "label_sheets" })
                     Dapper.SqlMapper.Execute(c, $"DELETE FROM {table}");
             }
-            foreach (var dir in new[] { App.Services.Paths.TemplatesDirectory, App.Services.Paths.AssetsDirectory })
+            foreach (var dir in new[] { App.Services.Paths.TemplatesDirectory, App.Services.Paths.AssetsDirectory, App.Services.Paths.ProofsDirectory })
                 if (Directory.Exists(dir)) Directory.Delete(dir, true);
             MessageBox.Show(Window.GetWindow(this), $"Az adatok törölve. Mentés a törlés előtti állapotról:\n{backup}\n\nA program most kilép.", "Törlés");
             Application.Current.Shutdown();

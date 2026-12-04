@@ -119,6 +119,50 @@ public class AppSmokeTests
                     bmp.Render(content);
                     rendered.Add(key);
                 }
+                // Párbeszédablakok: létrehozás, megjelenítés, kirajzolás, bezárás.
+                var services = PostaPrint.App.App.Services;
+                var shipments = services.Shipments.Search(new ShipmentQuery()).OrderBy(s => s.Id).ToList();
+                var kinds = shipments.SelectMany(s => services.Documents.RequiredKinds(s)).Distinct().ToList();
+                var steps = ShipmentPage.BuildSteps(shipments, kinds);
+                var dialogs = new Window[]
+                {
+                    new PrintAllWindow(steps),
+                    new PdfExportWindow(shipments[1]),
+                    new ImportWindow(saveToAddressBook: false, DemoData.FindSamples()),
+                    new CalibrationWindow(null),
+                    new LabelSheetWindow(shipments),
+                    new PasteAddressWindow("Mintaváros Önkormányzata\n1234 Mintaváros, Fő tér 12."),
+                };
+                foreach (var d in dialogs)
+                {
+                    d.Owner = w; d.Left = -20000; d.Top = -20000; d.ShowActivated = false; d.ShowInTaskbar = false;
+                    d.Show();
+                    DoEvents();
+                    var c = (FrameworkElement)d.Content;
+                    var bmp = new RenderTargetBitmap(Math.Max(1, (int)c.ActualWidth), Math.Max(1, (int)c.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+                    bmp.Render(c);
+                    d.Close();
+                    rendered.Add(d.GetType().Name);
+                }
+
+                // Teljes nyomtatási folyamat a szimulált nyomtatóval: minden lépés, minden oldal pontos méretben.
+                foreach (var step in steps)
+                {
+                    Assert.All(step.ShipmentIds, id => Assert.Contains(step.Document.Kind, services.Documents.RequiredKinds(shipments.Single(s => s.Id == id))));
+                    var job = services.Documents.BuildJob(step.Document, step.Profile, step.Title, step.PrintBackground);
+                    var task = services.SimulatedPrinter.PrintAsync(job);
+                    var frame = new System.Windows.Threading.DispatcherFrame();
+                    task.ContinueWith(_ => frame.Continue = false, TaskScheduler.Default);
+                    System.Windows.Threading.Dispatcher.PushFrame(frame);
+                    var result = task.GetAwaiter().GetResult();
+                    Assert.Equal(PrintOutcome.Simulated, result.Outcome);
+                    var size = PostaPrint.Rendering.PdfPageInfo.GetPageSizeMm(result.OutputFile!, 0);
+                    var expected = PrintDocumentBuilder.PhysicalSize(step.Document.Template.Size, step.Profile.RotationDeg);
+                    Assert.Equal(expected.Width, size.Width, 1);
+                    Assert.Equal(expected.Height, size.Height, 1);
+                    Assert.Equal(job.Pages.Count, PostaPrint.Rendering.PdfPageInfo.PageCount(result.OutputFile!));
+                    rendered.Add("print:" + step.Title);
+                }
                 w.Close();
             }
             catch (Exception ex) { failure = ex; }
@@ -128,7 +172,8 @@ public class AppSmokeTests
         th.Start();
         th.Join(TimeSpan.FromMinutes(3));
         Assert.Null(failure);
-        Assert.Equal(11, rendered.Count);
+        Assert.Equal(17, rendered.Count(r => !r.StartsWith("print:", StringComparison.Ordinal)));
+        Assert.True(rendered.Count(r => r.StartsWith("print:", StringComparison.Ordinal)) >= 3, string.Join(", ", rendered));
     }
 
     private static void DoEvents()
@@ -182,6 +227,37 @@ public class DocumentServiceTests
         Assert.Equal(119.0, p1.Height, 1);
         var name = services.Documents.SuggestFileName(s, DocumentKind.Envelope);
         Assert.Matches(@"^\d{4}-\d{2}-\d{2}_.+_Boritek_(C5|DL)\.pdf$", name);
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+    }
+}
+
+public class PdfDirectoryTests
+{
+    [Fact]
+    public void RememberedDirectoryDoesNotNestOrDrift()
+    {
+        using var tmp = new TempDir();
+        var paths = new AppPaths(Path.Combine(tmp.Path, "Adatok"), portable: true);
+        DemoData.Populate(paths);
+        var services = new PostaPrint.App.Services.AppServices(paths);
+        services.Settings.SubfolderBySender = true;
+        services.Settings.SubfolderByDate = true;
+        var s = services.Shipments.Search(new ShipmentQuery())[0];
+        var root = tmp.File("Kimenet");
+        services.Settings.PdfDirectory = root;
+        // Kétszeri export az alapértelmezett helyre: a gyökér változatlan marad.
+        for (var i = 0; i < 2; i++)
+        {
+            var dir = services.Documents.DefaultPdfDirectory(s);
+            Assert.StartsWith(root, dir);
+            services.Settings.LastPdfDirectory = services.Documents.RootForRemember(dir, s);
+            Directory.CreateDirectory(services.Settings.LastPdfDirectory);
+            Assert.Equal(Path.GetFullPath(root), services.Settings.LastPdfDirectory);
+        }
+        // Kézzel választott (nem automatikus) mappa: azt jegyzi meg, nem a szülőjét.
+        var manual = tmp.File("Kezi");
+        Directory.CreateDirectory(manual);
+        Assert.Equal(Path.GetFullPath(manual), services.Documents.RootForRemember(manual, s));
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
     }
 }

@@ -274,12 +274,12 @@ public partial class ShipmentPage : UserControl, IPage, IUnsavedChanges
 
     private void NextId_Click(object sender, RoutedEventArgs e)
     {
-        var domestic = _vm.Shipment.Recipient.Address.IsDomestic;
-        var prefix = domestic ? "R" : "R";
-        var next = App.Services.TrackingIds.NextUnused(prefix) ?? App.Services.TrackingIds.NextUnused("");
+        var international = _vm.Shipment.Kind is ShipmentKind.InternationalRegistered or ShipmentKind.InternationalReturnReceipt;
+        var format = international ? TrackingFormat.UpuS10 : TrackingFormat.Domestic16;
+        var next = App.Services.TrackingIds.NextUnused(format);
         if (next == null)
         {
-            MessageBox.Show(Window.GetWindow(this), "Nincs fel nem használt importált azonosító.\n\nAz Azonosítók, ePostakönyv oldalon importálhatja a Postától kapott azonosítókat (szöveg, CSV/XLSX vagy ePostakönyv PDF).",
+            MessageBox.Show(Window.GetWindow(this), $"Nincs fel nem használt importált {(international ? "nemzetközi (UPU S10)" : "belföldi (16 jegyű)")} azonosító.\n\nAz Azonosítók, ePostakönyv oldalon importálhatja a Postától kapott azonosítókat (szöveg, CSV/XLSX vagy ePostakönyv PDF).",
                 "Küldeményazonosító", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -392,9 +392,10 @@ public partial class ShipmentPage : UserControl, IPage, IUnsavedChanges
         foreach (var kind in kinds)
         {
             // Azonos sablonú dokumentumok egy lépésben (pl. azonos méretű borítékok).
-            var groups = shipments.Where(s => kind != DocumentKind.InternationalReturnReceipt || s.Kind == ShipmentKind.InternationalReturnReceipt)
-                .Where(s => kind != DocumentKind.PostingReceipt || ServiceRules.IsBooked(s.Kind))
-                .Select(s => (Shipment: s, Doc: docs.Prepare(s, kind, RenderLayers.PrintWithBackground, backSides: false)))
+            // Csak azok a küldemények, amelyekhez ez a dokumentum ténylegesen tartozik (vegyes kijelölésnél is).
+            var isFormKind = kind is DocumentKind.PostingReceipt or DocumentKind.InternationalReturnReceipt;
+            var groups = shipments.Where(s => docs.RequiredKinds(s).Contains(kind) || kinds.Count == 1 && kind is DocumentKind.Envelope or DocumentKind.Label)
+                .Select(s => (Shipment: s, Doc: docs.Prepare(s, kind, RenderLayers.PrintWithBackground, backSides: isFormKind)))
                 .GroupBy(x => x.Doc.Template.Id);
             foreach (var g in groups)
             {

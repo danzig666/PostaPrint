@@ -250,9 +250,18 @@ public partial class PrintersPage : UserControl, IPage
         void Add(string title, Func<PrintProfile> make)
         {
             var mi = new MenuItem { Header = title };
-            mi.Click += (_, _) =>
+            mi.Click += async (_, _) =>
             {
                 var p = make();
+                // A valódi nyomtató tálcakulcsának előválasztása (kézi adagoló / 1. tálca) a meghajtó kínálatából.
+                if (printer.Length > 0 && printer != SimulatedPrintBackend.PrinterName)
+                {
+                    var caps = await Task.Run(() => App.Services.Printer.GetCapabilities(printer));
+                    string[] words = p.TrayDisplayName.StartsWith("Kézi", StringComparison.Ordinal) ? new[] { "Bypass", "Manual", "MPF" }
+                        : p.TrayDisplayName.StartsWith("1.", StringComparison.Ordinal) ? new[] { "Tray1", "Tray 1" } : Array.Empty<string>();
+                    var bin = caps.InputBins.FirstOrDefault(b => words.Any(w => b.DisplayName.Contains(w, StringComparison.OrdinalIgnoreCase) || b.Key.Contains(w, StringComparison.OrdinalIgnoreCase)));
+                    if (bin != null) p.InputBin = bin.Key;
+                }
                 if (printer.Length == 0 || printer == SimulatedPrintBackend.PrinterName)
                     MessageBox.Show(Window.GetWindow(this), "A profil a kijelölt nyomtatóhoz készül. Ha a Xerox még nincs kijelölve, a profilban utólag választhatja ki.", "Xerox előbeállítás");
                 App.Services.PrintProfiles.Save(p.Name, p);

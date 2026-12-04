@@ -37,7 +37,7 @@
                         <WrapPanel Margin="0,6,0,0">
                             <CheckBox x:Name="SubSender" Content="Alkönyvtár feladónként"/>
                             <CheckBox x:Name="SubProject" Content="projektenként"/>
-                            <CheckBox x:Name="SubDate" Content="év/hónap szerint"/>
+                            <CheckBox x:Name="SubDate" Content="dátum szerint"/>
                         </WrapPanel>
                         <TextBlock Text="Fájlnévsablon" Style="{StaticResource FieldLabel}"/>
                         <TextBox x:Name="NameTemplate" TextChanged="NameTemplate_TextChanged" FontFamily="Consolas"/>

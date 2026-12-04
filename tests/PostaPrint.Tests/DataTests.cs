@@ -144,11 +144,14 @@ public class DataTests
         var senders = new SenderRepository(db);
         senders.Save(new SenderProfile { Name = "Első" });
         File.WriteAllText(Path.Combine(paths.TemplatesDirectory, "sajat.json"), "{}");
+        Directory.CreateDirectory(paths.ProofsDirectory);
+        File.WriteAllText(Path.Combine(paths.ProofsDirectory, "igazolas.pdf"), "%PDF-");
         var backups = Path.Combine(dir.Path, "Mentesek");
         var zip = new BackupService(paths, db).CreateBackup(backups);
 
         senders.Save(new SenderProfile { Name = "Második" });
         File.Delete(Path.Combine(paths.TemplatesDirectory, "sajat.json"));
+        File.Delete(Path.Combine(paths.ProofsDirectory, "igazolas.pdf"));
         var safety = new BackupService(paths, db).Restore(zip, backups);
 
         Assert.True(File.Exists(safety));
@@ -156,6 +159,7 @@ public class DataTests
         Assert.Contains("Első", names);
         Assert.DoesNotContain("Második", names);
         Assert.True(File.Exists(Path.Combine(paths.TemplatesDirectory, "sajat.json")));
+        Assert.True(File.Exists(Path.Combine(paths.ProofsDirectory, "igazolas.pdf")));
     }
 
     [Fact]
