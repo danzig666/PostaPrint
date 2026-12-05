@@ -374,3 +374,131 @@ public class WindowFitTests
         Assert.Equal(new PostaPrint.App.Services.WindowFit.Box(-1280, 0, 900, 600), fit);
     }
 }
+
+/// <summary>Utcanév-javaslatok: Posta-utcajegyzék (nagyvárosok) + OpenStreetMap-lista (többi település).</summary>
+public class StreetLookupTests
+{
+    private static StreetLookup Make(TempDir tmp)
+    {
+        var tsv = tmp.File("u.tsv");
+        File.WriteAllLines(tsv, new[]
+        {
+            "# megjegyzés",
+            "9730\tKőszeg\tAdy Endre\tutca",
+            "9730\tKőszeg\tFő\ttér",
+            "4400\tNyíregyháza\tAkácos\tutca",
+            "4481\tNyíregyháza\tAkácos\tutca",
+            "4481\tNyíregyháza\tSóstói\tút",
+            "\tNyíregyháza\tKód Nélküli\tköz",
+            "1111\tBudapest\tOSM Utca\tutca",   // a Posta adatai felülírják
+        });
+        var l = new StreetLookup
+        {
+            CodesForCity = c => c.StartsWith("Ny", StringComparison.Ordinal) ? new[] { "4400", "4481" } : new[] { "9730" },
+        };
+        l.Load(new[]
+        {
+            ("1132", "Budapest", "Váci", "út"), ("1134", "Budapest", "Váci", "út"), ("1173", "Budapest", "Pesti", "út"),
+            ("1173", "Budapest", "500.", "utca"),
+        }, tsv);
+        return l;
+    }
+
+    [Fact]
+    public void OfficialCitiesUsePostaDataFilteredByCode()
+    {
+        using var tmp = new TempDir();
+        var l = Make(tmp);
+        Assert.Equal(new[] { "500. utca", "Pesti út" }, l.StreetsFor("1173", "Budapest").Select(e => e.Display));
+        var all = l.StreetsFor("", "budapest");
+        Assert.DoesNotContain(all, e => e.Name == "OSM Utca");
+        Assert.Equal(new[] { "1132", "1134" }, all.Single(e => e.Name == "Váci").Codes);
+        Assert.Equal("1132, 1134", all.Single(e => e.Name == "Váci").Detail);
+        Assert.Equal(3, l.StreetsFor("9999", "Budapest").Count); // ismeretlen kód: a város összes utcája
+    }
+
+    [Fact]
+    public void OsmCitiesFilterOnlyWhenTheCityHasSeveralCodes()
+    {
+        using var tmp = new TempDir();
+        var l = Make(tmp);
+        Assert.Equal(2, l.StreetsFor("1234", "Kőszeg").Count);          // egy kódú település: a kód nem szűr
+        Assert.Equal(new[] { "Akácos utca", "Kód Nélküli köz", "Sóstói út" }, l.StreetsFor("4481", "Nyíregyháza").Select(e => e.Display));
+        Assert.Equal(new[] { "Akácos utca", "Kód Nélküli köz" }, l.StreetsFor("4400", "Nyíregyháza").Select(e => e.Display));
+        Assert.Empty(l.StreetsFor("9730", "Ismeretlenfalva"));
+        Assert.Empty(l.StreetsFor("9730", ""));
+    }
+
+    [Fact]
+    public void FilterRanksPrefixThenWordStartThenContainsIgnoringAccents()
+    {
+        var s = new[] { "Kossuth Lajos utca", "Petőfi utca", "Ady Endre utca", "Kis köz", "Árpád út" }
+            .Select(d => { var p = d.Split(' '); return new StreetEntry(string.Join(' ', p[..^1]), p[^1], Array.Empty<string>()); })
+            .ToList();
+        Assert.Equal(new[] { "Árpád út" }, StreetLookup.Filter(s, "arp").Select(e => e.Display));
+        Assert.Equal(new[] { "Kossuth Lajos utca", "Kis köz" }, StreetLookup.Filter(s, "k").Select(e => e.Display).Take(2));
+        Assert.Equal("Petőfi utca", StreetLookup.Filter(s, "PETOFI")[0].Display);
+        Assert.Equal(new[] { "Kossuth Lajos utca" }, StreetLookup.Filter(s, "lajos").Select(e => e.Display));
+        Assert.Equal("Ady Endre", StreetLookup.Exact(s, "ady endre UTCA")!.Name);
+        Assert.Null(StreetLookup.Exact(s, "Ady"));
+        Assert.Equal(5, StreetLookup.Filter(s, "").Count);
+    }
+
+    [Fact]
+    public void StreetBoxSuggestsAndFillsNameTypeAndMissingCode()
+    {
+        using var tmp = new TempDir();
+        var l = Make(tmp);
+        var old = PostaPrint.App.Controls.StreetBox.Source;
+        PostaPrint.App.Controls.StreetBox.Source = () => l;
+        try
+        {
+            RenderingTests.RunStaSync(() =>
+            {
+                var box = new PostaPrint.App.Controls.StreetBox { City = "Budapest", PostalCode = "" };
+                var w = new Window { Content = box, Width = 400, Height = 200, ShowActivated = false, ShowInTaskbar = false, Left = -10000 };
+                w.Show();
+                try
+                {
+                    box.Text = "vac";
+                    var s = box.Suggestions();
+                    Assert.Equal("Váci út", Assert.Single(s).Display);
+                    box.Choose(s[0]);
+                    Assert.Equal("Váci", box.Text);
+                    Assert.Equal("út", box.StreetType);
+                    Assert.Equal("", box.PostalCode);          // két kód: nem találgat
+
+                    box.Text = "pesti";
+                    box.Choose(box.Suggestions()[0]);
+                    Assert.Equal("1173", box.PostalCode);      // egyetlen kód: kitölti
+
+                    box.PostalCode = "1132";
+                    box.Text = "";
+                    Assert.Equal(new[] { "Váci út" }, box.Suggestions(all: true).Select(e => e.Display));
+                    box.OpenDropDown(all: true);
+                    Assert.True(box.IsDropDownOpen);
+                }
+                finally { w.Close(); }
+                return 0;
+            });
+        }
+        finally { PostaPrint.App.Controls.StreetBox.Source = old; }
+    }
+
+    [Fact]
+    public void BuiltInStreetDataCoversPostaCitiesAndTheRestOfTheCountry()
+    {
+        if (!File.Exists(PostaPrint.App.Services.AppServices.BuiltInPostalCodesFile)) return; // internet nélküli build
+        using var tmp = new TempDir();
+        var services = new PostaPrint.App.Services.AppServices(new AppPaths(Path.Combine(tmp.Path, "Adatok"), portable: true));
+        services.EnsureBuiltInPostalCodes();
+        services.EnsureStreets();
+        var bp = services.Streets.StreetsFor("1132", "Budapest");
+        Assert.Contains(bp, e => e.Display == "Váci út");
+        Assert.All(bp, e => Assert.Contains("1132", e.Codes));
+        Assert.Contains(services.Streets.StreetsFor("", "Miskolc"), e => e.Type == "utca");
+        Assert.Contains(services.Streets.StreetsFor("9730", "Kőszeg"), e => e.Display == "Ady Endre utca");
+        Assert.True(services.Streets.CityCount > 3000, $"csak {services.Streets.CityCount} település");
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+    }
+}

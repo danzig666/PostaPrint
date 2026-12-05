@@ -51,4 +51,14 @@ tartalmazza őket; a két nyomtatványt (3000220, 3000400) a build a Posta nyilv
 változatlanul, a kitöltés hátteréül szállítja a programmal (`BeepitettNyomtatvanyok` mappa). A felhasználó
 újabb változatot is letölthet vagy importálhat, ez elsőbbséget kap.
 
+## OpenStreetMap-adatok (utcanevek)
+
+A `data/Utcanevek-OSM.tsv.gz` országos közterületnév-lista (a programban `BeepitettAdatok` mappa) az
+OpenStreetMap adataiból készült a `tools/build-street-data.py` szkripttel, a Geofabrik magyarországi
+kivonatából: **© OpenStreetMap-közreműködők**, licence az
+[Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
+(https://www.openstreetmap.org/copyright). Az adatfájl nem tartozik az MIT licenc alá; módosított változatát
+ODbL alatt kell elérhetővé tenni. Budapest, Miskolc, Debrecen, Szeged, Pécs és Győr közterületeit a program a
+Magyar Posta utcajegyzékéből (az irányítószám-táblázat munkalapjaiból) veszi.
+
 A Windows PDF-megjelenítése a beépített `Windows.Data.Pdf` API-val történik (az operációs rendszer része).

@@ -63,6 +63,9 @@ out.append('.NET runtime, WPF, Windows Forms (Microsoft, MIT) – önálló kiad
 out.append('  https://github.com/dotnet/runtime, https://github.com/dotnet/wpf, https://github.com/dotnet/winforms')
 out.append('  A .NET saját harmadik fél-közleményei: https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT')
 out.append('')
+out.append('Utcanév-adatok (BeepitettAdatok/Utcanevek-OSM.tsv.gz): © OpenStreetMap-közreműködők / OpenStreetMap contributors,')
+out.append('  Open Database License (ODbL) 1.0 – https://www.openstreetmap.org/copyright – lásd Utcanevek-OSM-LICENC.txt')
+out.append('')
 for name, ver, lic, cr, url, _ in entries:
     out.append(f'- {name} {ver} — {lic}' + (f' — {cr}' if cr else '') + (f' — {url}' if url else ''))
 out.append('')

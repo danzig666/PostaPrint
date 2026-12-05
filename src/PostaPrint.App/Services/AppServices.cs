@@ -21,6 +21,9 @@ public sealed class AppServices
     public PostalCodeRepository PostalCodes { get; }
     /// <summary>Irányítószám → település azonnali kereséshez (memóriában).</summary>
     public PostalCodeLookup PostalLookup { get; }
+    public PostalStreetRepository PostalStreets { get; }
+    /// <summary>Utcanév-javaslatok (Posta-utcajegyzék + OpenStreetMap), memóriában.</summary>
+    public StreetLookup Streets { get; } = new();
     public BackupService Backup { get; }
     public SimulatedPrintBackend SimulatedPrinter { get; }
     public WindowsPrintBackend WindowsPrinter { get; }
@@ -52,6 +55,8 @@ public sealed class AppServices
         LabelSheets = new NamedJsonStore<PostaPrint.Rendering.LabelSheetSpec>(Db, "label_sheets");
         PostalCodes = new PostalCodeRepository(Db);
         PostalLookup = new PostalCodeLookup(PostalCodes);
+        PostalStreets = new PostalStreetRepository(Db);
+        Streets.CodesForCity = PostalLookup.CodesFor;
         Backup = new BackupService(paths, Db);
         SimulatedPrinter = new SimulatedPrintBackend(paths.SimulatedPrinterDirectory);
         WindowsPrinter = new WindowsPrintBackend();
@@ -98,6 +103,36 @@ public sealed class AppServices
         {
             App.Log("A beépített irányítószám-adatbázis nem tölthető be: " + ex.Message);
             return false;
+        }
+    }
+
+    /// <summary>Az OpenStreetMapből előállított országos utcalista (ODbL 1.0), a programmal szállítva.</summary>
+    public static string BuiltInStreetsFile => Path.Combine(AppContext.BaseDirectory, "BeepitettAdatok", "Utcanevek-OSM.tsv.gz");
+
+    /// <summary>
+    /// A Posta utcajegyzékének betöltése az adatbázisba (első indításkor vagy újabb beépített táblázatnál), majd
+    /// az utcanév-tár feltöltése. Háttérszálon hívandó.
+    /// </summary>
+    public void EnsureStreets()
+    {
+        try
+        {
+            var file = BuiltInPostalCodesFile;
+            if (File.Exists(file))
+            {
+                var fileDate = File.GetLastWriteTime(file);
+                var info = PostalStreets.Info();
+                if (info == null || info.Count == 0 || info.SourceDate == null || fileDate > info.SourceDate.Value.AddMinutes(1))
+                {
+                    var rows = PostaPrint.Integrations.PostalCodeImporter.ReadStreets(file);
+                    if (rows.Count > 0) PostalStreets.Replace(rows, fileDate);
+                }
+            }
+            Streets.Load(PostalStreets.All(), BuiltInStreetsFile);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException or NotSupportedException)
+        {
+            App.Log("Az utcanév-jegyzék nem tölthető be: " + ex.Message);
         }
     }
 

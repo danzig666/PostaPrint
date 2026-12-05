@@ -1,0 +1,20 @@
+Utcanevek-OSM.tsv.gz – országos közterületnév-lista
+
+Forrás: © OpenStreetMap-közreműködők (OpenStreetMap contributors)
+https://www.openstreetmap.org/copyright
+
+Ez az adatbázis az OpenStreetMap adataiból készült (Geofabrik magyarországi kivonat,
+https://download.geofabrik.de/europe/hungary.html), és az Open Database License (ODbL) 1.0
+feltételei szerint használható fel: https://opendatacommons.org/licenses/odbl/1-0/
+
+Az adatfájl nem tartozik a PostaPrint MIT licence alá; a program kódja és ez az adatbázis külön
+művek (a program csak felhasználja az adatbázist). Az adatfájl módosított változatát szintén ODbL
+alatt kell elérhetővé tenni.
+
+Előállítás: tools/build-street-data.py (a PostaPrint forrástárolójában), a kivonatból:
+  python tools/build-street-data.py hungary-latest.osm.pbf data/Utcanevek-OSM.tsv.gz
+
+Formátum: gzip-elt UTF-8 szöveg, soronként: irányítószám TAB település TAB közterület neve TAB
+közterület jellege. Az irányítószámot az OSM irányítószám-körzetei adják, ezért lehet pontatlan.
+Budapest, Miskolc, Debrecen, Szeged, Pécs és Győr közterületeit a program a Magyar Posta
+utcajegyzékéből veszi, ezért ezek nem szerepelnek benne.

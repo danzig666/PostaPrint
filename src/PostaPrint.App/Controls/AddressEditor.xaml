@@ -1,6 +1,7 @@
 <UserControl x:Class="PostaPrint.App.Controls.AddressEditor"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:PostaPrint.App.Controls">
     <!-- DataContext: PostalAddress -->
     <StackPanel>
         <Grid>
@@ -16,7 +17,9 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="110"/><ColumnDefinition Width="8"/><ColumnDefinition Width="80"/>
             </Grid.ColumnDefinitions>
-            <StackPanel><TextBlock Text="Közterület neve" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding StreetName}"/></StackPanel>
+            <StackPanel><TextBlock Text="Közterület neve" Style="{StaticResource FieldLabel}"/><local:StreetBox Text="{Binding StreetName}" StreetType="{Binding Text, ElementName=TypeBox}"
+                PostalCode="{Binding Text, ElementName=ZipBox}" City="{Binding Text, ElementName=CityBox}"
+                ToolTip="Gépeljen, és válasszon a település közterületei közül (↓ = lista); bármi beírható"/></StackPanel>
             <StackPanel Grid.Column="2"><TextBlock Text="Jellege" Style="{StaticResource FieldLabel}"/><ComboBox IsEditable="True" x:Name="TypeBox" Text="{Binding StreetType}"/></StackPanel>
             <StackPanel Grid.Column="4"><TextBlock Text="Házszám" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding HouseNumber}"/></StackPanel>
         </Grid>

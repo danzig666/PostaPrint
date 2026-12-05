@@ -97,7 +97,9 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <TextBlock Text="Közterület neve" Style="{StaticResource FieldLabel}"/>
-                                    <TextBox Text="{Binding StreetName, UpdateSourceTrigger=PropertyChanged}"/>
+                                    <c:StreetBox Text="{Binding StreetName, UpdateSourceTrigger=PropertyChanged}" StreetType="{Binding StreetType, UpdateSourceTrigger=PropertyChanged}"
+                                                 PostalCode="{Binding PostalCode, UpdateSourceTrigger=PropertyChanged}" City="{Binding City}"
+                                                 ToolTip="Gépeljen, és válasszon a település közterületei közül (↓ = lista); bármi beírható"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Jellege" Style="{StaticResource FieldLabel}"/>

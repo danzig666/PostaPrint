@@ -55,3 +55,6 @@ a program az eredeti specifikációhoz képest.
 - Etikettív-méretek: szerkeszthetők és menthetők.
 - Nyomtatók nem nyomtatható szegélye: a Xerox-értékek a kézikönyvből; más nyomtatóhoz a képességek
   lekérdezéséből vagy kézzel.
+- Utcanév-javaslatok a hat nagyvároson kívül: OpenStreetMap-adatok (a `tools/build-street-data.py`
+  készíti); hiányzó vagy eltérő írásmódú közterület, közelítő irányítószám-hozzárendelés előfordulhat. A
+  frissítéshez a szkriptet új kivonattal kell újrafuttatni.

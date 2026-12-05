@@ -102,7 +102,12 @@ public partial class App : Application
         // Automatikus biztonsági mentés a háttérben (nem akadályozza a munkát).
         Task.Run(() => Services.RunAutoBackupIfDue());
         // Beépített irányítószám-adatbázis (első indításkor vagy programfrissítés után), a háttérben.
-        Task.Run(() => Services.EnsureBuiltInPostalCodes());
+        Task.Run(() =>
+        {
+            Services.EnsureBuiltInPostalCodes();
+            // Utcanév-javaslatok (Posta-utcajegyzék + OpenStreetMap); az irányítószámok után, mert azokra épít.
+            Services.EnsureStreets();
+        });
     }
 
     public static void ApplyTheme(AppTheme theme)

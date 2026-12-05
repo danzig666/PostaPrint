@@ -36,6 +36,15 @@ A munkafolyamat: **feladó → címzett → küldeménytípus → boríték → 
   települést a program nem írja felül, de jelzi, ha nem illik az irányítószámhoz. Ugyanígy működik a
   Címjegyzékben, a Feladóknál, cím beillesztésekor és tömeges importnál. A jegyzék a Beállításokban
   frissíthető (saját XLSX/CSV vagy a beépített változat).
+- **Közterület (utcanév)**: a „Közterület neve” mezőbe gépelve legördül a település közterületeinek
+  listája, és gépelés közben szűkül (ékezet nélkül is, a név bármely szavára). ↓ / ↑ lépked, Enter vagy
+  kattintás választ, Esc bezárja; a mező végi nyíl (vagy üres mezőben a ↓) a teljes listát nyitja. Választáskor
+  a jelleg (utca, út, tér …) is kitöltődik, és ha az irányítószám még üres és az utcához egyetlen
+  irányítószám tartozik, az is. Ha a teljes megnevezést írja be (pl. „Kossuth Lajos utca”), a mezőből kilépve
+  a jelleg a Jellege mezőbe kerül. Budapest, Miskolc, Debrecen, Szeged, Pécs és Győr közterületei a Posta
+  utcajegyzékéből származnak (irányítószámmal: Budapesten a kerület irányítószáma szűri a listát), a többi
+  településé az OpenStreetMapből (© OpenStreetMap-közreműködők) – egy-egy utca hiányozhat; a lista csak
+  segítség, bármi kézzel is beírható.
 - **Küldeménytípus**: közönséges, ajánlott, ajánlott tértivevényes, hivatalos irat, nemzetközi
   ajánlott, nemzetközi tértivevényes (CN 07). A Tértivevény mindig Ajánlottal együtt jár.
   Kiegészítők: elsőbbségi, saját kézbe, értéknyilvánítás, elektronikus kézbesítési igazolás.

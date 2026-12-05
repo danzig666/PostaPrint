@@ -1,7 +1,14 @@
 # Változásnapló
 
-## 1.0.3 – (fejlesztés alatt)
+## 1.0.3 – 2026-12-05
 
+- Utcanév-javaslatok: a közterület mezőbe gépelve legördülő, gépelés közben szűkülő lista kínálja a
+  település (és irányítószám) közterületeit (↓, Enter, egérkattintás; a mező végi nyíl a teljes listát nyitja).
+  Választáskor a közterület jellege, és ha egyértelmű, a még üres irányítószám is kitöltődik. Működik az Új
+  küldemény, a Címjegyzék és a Feladók címmezőiben.
+- Budapest, Miskolc, Debrecen, Szeged, Pécs és Győr közterületei a Magyar Posta utcajegyzékéből
+  (irányítószámmal), a többi 3149 településé az OpenStreetMapből előállított, a programmal szállított
+  listából (kb. 109 ezer közterület; © OpenStreetMap-közreműködők, ODbL 1.0).
 - Nagy Windows-méretezésnél vagy kis felbontáson az ablakok nem lógnak le a képernyőről: a főablak, ha nem
   fér el, teljes méretre nyílik; a többi ablak a monitor munkaterületére kerül, a címsor mindig látszik.
   Kis ablakméretnél az Új küldemény előnézeti fülei és a Nyomtatók oldal gombjai új sorba törnek.

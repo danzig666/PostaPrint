@@ -138,6 +138,35 @@ public static class PostalCodeImporter
         return ReadTable(XlsxIo.ReadAny(path)).Distinct().ToList();
     }
 
+    /// <summary>
+    /// A Posta munkafüzetének utcajegyzék-lapjai (Budapest és a nagyvárosok): irányítószám, település,
+    /// közterület neve és jellege. Más táblázatnál üres lista.
+    /// </summary>
+    public static List<(string Code, string City, string Name, string Type)> ReadStreets(string path)
+    {
+        var list = new List<(string, string, string, string)>();
+        if (Path.GetExtension(path).ToLowerInvariant() is not (".xlsx" or ".xlsm")) return list;
+        foreach (var sheet in XlsxIo.SheetNames(path))
+        {
+            if (CityOfStreetSheet(sheet) is not { } city) continue;
+            var t = XlsxIo.Read(path, sheet);
+            var codeCol = Find(t, "irsz", "iranyitoszam");
+            var nameCol = Find(t, "utcanev", "cimhely", "kozterulet neve", "nev");
+            var typeCol = Find(t, "utotag", "jelleg", "tipus");
+            if (codeCol < 0) codeCol = 0;
+            if (nameCol < 0) nameCol = 1;
+            if (typeCol < 0) typeCol = 2;
+            for (var r = 0; r < t.Rows.Count; r++)
+            {
+                var code = Code(t.Cell(r, codeCol));
+                var name = TextNormalizer.CleanLine(t.Cell(r, nameCol));
+                if (code.Length != 4 || name.Length == 0) continue;
+                list.Add((code, city, name, StreetTypes.Normalize(TextNormalizer.CleanLine(t.Cell(r, typeCol)))));
+            }
+        }
+        return list.Distinct().ToList();
+    }
+
     private static int Find(TabularData t, params string[] keys)
     {
         for (var i = 0; i < t.Headers.Count; i++)

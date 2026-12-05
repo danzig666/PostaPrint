@@ -141,6 +141,10 @@ public sealed class Database
         (3, "Etikettív-elrendezések", """
             CREATE TABLE label_sheets(name TEXT PRIMARY KEY, json TEXT NOT NULL);
             """),
+        (4, "Utcajegyzék (Magyar Posta, nagyvárosok)", """
+            CREATE TABLE postal_streets(code TEXT NOT NULL, city TEXT NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL DEFAULT '');
+            CREATE INDEX ix_postal_streets_city ON postal_streets(city);
+            """),
     };
 
     public static int LatestVersion => Migrations.Max(m => m.Version);

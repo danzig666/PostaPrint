@@ -630,6 +630,35 @@ public sealed class NamedJsonStore<T>(Database db, string table) where T : class
 
 public sealed record PostalCodeInfo(string Source, DateTime? ImportedAt, DateTime? SourceDate, int Count);
 
+/// <summary>A Magyar Posta utcajegyzéke (Budapest és a nagyvárosok): közterület → irányítószám.</summary>
+public sealed class PostalStreetRepository(Database db)
+{
+    public void Replace(IEnumerable<(string Code, string City, string Name, string Type)> rows, DateTime? sourceDate)
+    {
+        using var c = db.Open();
+        using var tx = c.BeginTransaction();
+        c.Execute("DELETE FROM postal_streets", transaction: tx);
+        var items = rows.Where(r => r.Code.Length == 4 && r.City.Length > 0 && r.Name.Length > 0)
+            .Select(r => new { c = r.Code, city = r.City, n = r.Name, t = r.Type }).ToList();
+        c.Execute("INSERT INTO postal_streets(code, city, name, type) VALUES(@c, @city, @n, @t)", items, tx);
+        c.Execute("INSERT INTO meta(key, value) VALUES('postal_streets_info', @v) ON CONFLICT(key) DO UPDATE SET value=@v",
+            new { v = Json.Serialize(new PostalCodeInfo("Magyar Posta", DateTime.Now, sourceDate, items.Count)) }, tx);
+        tx.Commit();
+    }
+
+    public PostalCodeInfo? Info()
+    {
+        using var c = db.Open();
+        return Json.Deserialize<PostalCodeInfo>(c.ExecuteScalar<string?>("SELECT value FROM meta WHERE key='postal_streets_info'"));
+    }
+
+    public List<(string Code, string City, string Name, string Type)> All()
+    {
+        using var c = db.Open();
+        return c.Query<(string, string, string, string)>("SELECT code, city, name, type FROM postal_streets").ToList();
+    }
+}
+
 public sealed class PostalCodeRepository(Database db)
 {
     public int Count()

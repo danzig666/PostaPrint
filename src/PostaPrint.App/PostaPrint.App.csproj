@@ -24,6 +24,9 @@
     <Content Include="..\..\docs\*.md" LinkBase="Dokumentacio" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Országos utcanév-lista az OpenStreetMapből (ODbL 1.0; előállítás: tools/build-street-data.py). -->
+    <Content Include="..\..\data\Utcanevek-OSM.tsv.gz" Link="BeepitettAdatok\Utcanevek-OSM.tsv.gz" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\data\Utcanevek-OSM-LICENC.txt" Link="BeepitettAdatok\Utcanevek-OSM-LICENC.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />

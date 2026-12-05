@@ -76,6 +76,9 @@ tömeges levelezés · küldeménynapló · sablonszerkesztő · nyomtatókalibr
   „sorba küldve”, a „kinyomtatva (megerősítve)” és a „feladva”.
 - **Irányítószám → település** – a Magyar Posta beépített irányítószám-jegyzéke alapján a település
   magától kitöltődik (több település esetén listából választható), és fordítva; minden címmezőnél.
+- **Utcanév-javaslatok** – a közterület mezőbe gépelve legördülő, szűkülő lista kínálja a település
+  (és irányítószám) közterületeit; választáskor a jelleg (utca, út, tér …) is kitöltődik. Budapest és a
+  nagyvárosok utcái a Posta utcajegyzékéből, a többi településé az OpenStreetMapből (© OpenStreetMap-közreműködők).
 - **Címjegyzék** – ékezetfüggetlen keresés, kategóriák, kedvencek, több cím szervezetenként,
   CSV/XLSX/vCard import oszlop-hozzárendeléssel és importprofilokkal, ismétlődésvizsgálat, beillesztett cím felismerése.
 - **Feladói profilok** – korlátlan számú, logóval, eltérő visszaküldési címmel, feladónkénti sablonokkal.
@@ -232,6 +235,9 @@ döntések forrásai: [docs/forrasok-es-meresek.md](docs/forrasok-es-meresek.md)
 - Valódi nyomtatón nem lett kipróbálva; a Xerox nyomtató sorával csak a nyomtatási jegy validálása történt meg.
 - Nem generál küldeményazonosítót és nem automatizálja az ePostakönyvet. A beépített nyomtatványok a
   build idején érvényes változatok; a Posta későbbi módosításait a „Frissítés a posta.hu-ról” gombbal lehet átvenni.
+- Az utcanév-javaslatok a Posta utcajegyzékét fedő hat nagyvároson kívül az OpenStreetMapből származnak:
+  egy-egy közterület hiányozhat vagy eltérő írásmódú lehet, az irányítószám-hozzárendelés közelítő. Bármi
+  kézzel is beírható.
 - Perspektíva-korrekció és többfelhasználós (kliens–szerver) mód nincs.
 
 Teljes lista: [docs/Nem-ellenorzott-funkciok.md](docs/Nem-ellenorzott-funkciok.md).
@@ -256,6 +262,10 @@ a megoldást és lefuttatja a teszteket. A valódi nyomtatón végzett mérések
 
 A PostaPrint [MIT licenc](LICENSE) alatt érhető el. A harmadik féltől származó komponensek licencei:
 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) és [docs/Licencek.md](docs/Licencek.md).
+
+Az országos utcanév-lista ([data/Utcanevek-OSM.tsv.gz](data/Utcanevek-OSM.tsv.gz)) az OpenStreetMap adataiból
+készült: © OpenStreetMap-közreműködők, [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+Ez az adatfájl nem tartozik az MIT licenc alá; részletek: [data/Utcanevek-OSM-LICENC.txt](data/Utcanevek-OSM-LICENC.txt).
 
 Ez független, nem hivatalos program; nem áll kapcsolatban a Magyar Posta Zrt.-vel vagy a Xerox
 Corporationnel, és azok nem támogatják. A „Magyar Posta”, „ePostakönyv”, „Xerox” és „VersaLink” a

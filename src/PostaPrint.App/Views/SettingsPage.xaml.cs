@@ -58,7 +58,8 @@ public partial class SettingsPage : UserControl, IPage
                          $".NET {Environment.Version}, {(Environment.Is64BitProcess ? "64" : "32")} bites. MIT licenc – https://github.com/danzig666/PostaPrint\n" +
                          "Független, nem hivatalos program: nem áll kapcsolatban a Magyar Posta Zrt.-vel vagy a Xerox Corporationnel, és azok nem támogatják. " +
                          "A „Magyar Posta”, „ePostakönyv”, „Xerox” és „VersaLink” a tulajdonosaik védjegyei; a program csak a kompatibilitás leírására használja őket. " +
-                         "A harmadik féltől származó komponensek licencei: THIRD-PARTY-NOTICES.txt.";
+                         "A harmadik féltől származó komponensek licencei: THIRD-PARTY-NOTICES.txt. " +
+                         "Utcanév-adatok: © OpenStreetMap-közreműködők, ODbL 1.0 (https://www.openstreetmap.org/copyright).";
         ScreenScaleText.Text = $"Jelenlegi szorzó: {_s.ScreenScale:0.0000}";
         UpdateScreenBar();
         LoadBackups();
